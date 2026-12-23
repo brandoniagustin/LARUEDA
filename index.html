@@ -15,14 +15,14 @@
 <meta property="og:locale" content="es_AR">
 <meta property="og:site_name" content="Mercado Contado">
 <meta property="og:title" content="Mercado Contado · La Rueda">
-<meta property="og:description" content="El juego de la bolsa argentina con precios reales: girá las ruedas, operá y descubrí qué día era.">
+<meta property="og:description" content="El juego de la bolsa argentina con precios reales: girá la rueda, operá y descubrí qué día era.">
 <meta property="og:url" content="https://mercadocontado.com.ar/LARUEDA/">
 <meta property="og:image" content="https://mercadocontado.com.ar/og-image.jpg?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Mercado Contado · La Rueda">
-<meta name="twitter:description" content="El juego de la bolsa argentina con precios reales: girá las ruedas, operá y descubrí qué día era.">
+<meta name="twitter:description" content="El juego de la bolsa argentina con precios reales: girá la rueda, operá y descubrí qué día era.">
 <meta name="twitter:image" content="https://mercadocontado.com.ar/og-image.jpg?v=2">
 
 <style>
@@ -228,6 +228,14 @@ main.jr{grid-template-columns:minmax(0,1fr)}
 .jr-modo button{background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:700;cursor:pointer}
 .jr-modo button.on{background:var(--acc);border-color:var(--acc);color:#1a1405}
 .jr-tabla td small.r{display:block;font-size:11px}
+.jr-disp{display:flex;flex-direction:column;align-items:center;gap:4px}
+.jr-num{min-width:120px;padding:14px 10px;border-radius:12px;text-align:center;font:800 26px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--panel2);border:1px solid var(--line);color:var(--mut);transition:background .07s,color .07s}
+.jr-num.up{background:rgba(47,191,113,.16);color:var(--up);border-color:rgba(47,191,113,.45)}
+.jr-num.dn{background:rgba(240,97,109,.16);color:var(--down);border-color:rgba(240,97,109,.45)}
+.jr-num.ev{background:rgba(214,168,75,.18);color:var(--acc);border-color:rgba(214,168,75,.5);font-size:17px}
+.jr-num.fin{animation:jrLatido .5s ease-out 2}
+@keyframes jrLatido{50%{transform:scale(1.08)}}
+.jr-tabla tr.susp td{opacity:.5} .jr-tag-s{color:var(--down);font-size:11px}
 </style>
 </head>
 <body>
@@ -243,7 +251,8 @@ main.jr{grid-template-columns:minmax(0,1fr)}
     <ol class="jr-reglas">
       <li><b>Se sortea un día real</b> de la bolsa argentina de los últimos dos años. Nadie sabe cuál es.</li>
       <li><b>Cada jugador recibe $10.000.000:</b> 70% en acciones del panel líder sorteadas al azar y 30% en pesos, valuado al cierre del día anterior.</li>
-      <li><b>Giran dos ruedas:</b> la grande sortea una acción y la chica cuánto se mueve (de −10% a +10%). Ese movimiento es del juego y le pega a todos. Una acción puede salir varias veces.</li>
+      <li><b>Gira la rueda y corre el display:</b> la rueda sortea una acción y el display cuánto se mueve (de −10% a +10%). Ese movimiento es del juego y le pega a todos. Una acción puede salir varias veces.</li>
+      <li><b>Eventos:</b> a veces el display cae en 📣 EVENTO: pago de dividendos (cobrás en efectivo y la acción baja ese %) o suspensión de cotización (esa acción no se opera en la tanda siguiente).</li>
       <li><b>Después de cada giro hay una tanda</b> para comprar y vender, por cantidad (VN) o por pesos, a los precios del juego. Vas armando tu posición a un precio promedio.</li>
       <li><b>Caución:</b> colocás pesos a 1 día a la tasa que elijas. En el giro siguiente sale <b>ejecutada</b> (te acredita los pesos con el interés) o <b>rechazada</b> si pediste más de lo que pagó el mercado ese día.</li>
       <li><b>La sorpresa del final:</b> todo se valúa al <b>cierre real</b> de ese día, gana el mayor rendimiento y se revela qué día era.</li>
@@ -268,7 +277,7 @@ main.jr{grid-template-columns:minmax(0,1fr)}
     <div class="jr-grid">
       <div class="jr-col">
         <div class="jr-ruedas"><div class="jr-rue"><svg id="ruleta" viewBox="-110 -110 220 220"></svg><div class="jr-flecha">▼</div></div>
-          <div class="jr-rue jr-chica"><svg id="ruleta2" viewBox="-110 -110 220 220"></svg><div class="jr-flecha">▼</div></div></div>
+          <div class="jr-disp"><div class="jr-subt">Variación</div><div id="disp" class="jr-num">0,00%</div></div></div>
         <div class="jr-evento" id="g-evento">La ruleta está por girar…</div>
         <div class="jr-cau">
           <div class="jr-subt">💰 Caución a 1 día</div>
@@ -324,7 +333,8 @@ const PANEL = {GGAL:"Galicia", YPFD:"YPF", PAMP:"Pampa Energía", BMA:"Banco Mac
   ALUA:"Aluar", CEPU:"Central Puerto", TGSU2:"TGS", TGNO4:"TGN", EDN:"Edenor", CRES:"Cresud", LOMA:"Loma Negra", COME:"Comercial del Plata",
   MIRG:"Mirgor", TRAN:"Transener", VALO:"Grupo Valores", BYMA:"BYMA", METR:"Metrogas", IRSA:"IRSA", TECO2:"Telecom", CVH:"Cablevisión"};
 const N_ACCIONES = 12, N_GIROS = 12, CAPITAL = 10e6, BOTS = ["Bot Toro 🐂", "Bot Oso 🐻", "Bot Tesorero 🏦"];
-const PCTS = [-10, 5, -3, 7, -1, 10, -7, 3, -5, 1];   // rueda chica, alternando colores
+const PCTS = [-10, -7, -5, -3, -1, 1, 3, 5, 7, 10];   // valores del display
+const P_EVENTO = 0.2;   // 1 de cada 5 giros, más o menos
 
 const hist = {};
 async function historia(t){
@@ -373,7 +383,7 @@ async function nuevaPartida(){
     G.jug = [nombre, ...BOTS].map((n,k) => cartera(n, k>0));
     $("#v-inicio").hidden = true; $("#v-juego").hidden = false; $("#v-fin").hidden = true;
     $("#c-monto").value = ""; $("#c-tasa").value = ""; $("#c-estado").textContent = "Se resuelve en el próximo giro: ejecutada (te acredita pesos + interés) o rechazada por tasa.";
-    anotar(`Se sorteó una rueda. Arrancan todos con <b>${pesos(CAPITAL)}</b>.` + (cau.ayer ? ` Dato útil: el día anterior la caución a 1 día promedió <b>${fmt(cau.ayer,2)}%</b>.` : ""));
+    anotar(`Se sorteó una rueda. Arrancan todos con <b>${pesos(CAPITAL)}</b>.`);
     dibujarRuedas(); pintar(); setTimeout(girar, 900);
   }catch(e){ console.log(e); $("#ini-estado").textContent = "No se pudieron bajar los precios. Probá de nuevo en un rato."; }
   $("#b-jugar").disabled = false;
@@ -402,8 +412,7 @@ function rueda(svg, items, colores, fs){
 }
 function dibujarRuedas(){
   rueda($("#ruleta"), G.acc.map(a=>({txt:a.t})), (it,i)=>["#1f3a5f","#2b4c7e","#14263d","#24405f"][i%4], 9.5);
-  rueda($("#ruleta2"), PCTS.map(v=>({txt:(v>0?"+":"")+v+"%", v})), it=>it.v>0 ? (it.v>=7?"#1d7a4a":"#2a9d5f") : (it.v<=-7?"#9b2b35":"#c4434f"), 15);
-  G.rot1 = 0; G.rot2 = 0;
+  G.rot1 = 0; const d = $("#disp"); d.className = "jr-num"; d.textContent = "0,00%";
 }
 function llevarA(svg, idx, n, rotPrev){
   const centro = (idx+0.5)/n*360, base = Math.ceil(rotPrev/360)*360;
@@ -416,17 +425,52 @@ async function girar(){
   if(!G) return;
   G.fase = "ruleta"; $("#b-listo").disabled = true;
   resolverCauciones();
-  const ia = azar(G.acc.length), ip = azar(PCTS.length), a = G.acc[ia], v = PCTS[ip];
-  $("#g-evento").innerHTML = "🎡 Girando la rueda grande…";
+  G.acc.forEach(x => x.susp = false);
+  const ia = azar(G.acc.length), a = G.acc[ia], evento = G.giro>0 && Math.random() < P_EVENTO, v = PCTS[azar(PCTS.length)];
+  $("#g-evento").innerHTML = "🎡 Girando la rueda…";
   G.rot1 = llevarA($("#ruleta"), ia, G.acc.length, G.rot1); await sl(2800);
-  $("#g-evento").innerHTML = `🎯 <b>${a.nom}</b>… 🎡 girando la chica…`;
-  G.rot2 = llevarA($("#ruleta2"), ip, PCTS.length, G.rot2); await sl(2800);
-  // aplica el movimiento del juego
-  a.px = a.px*(1+v/100); a.veces++; a.juego = (a.px/a.ant-1)*100; G.giro++; G.ultima = a.t;
-  const quien = G.jug.filter(j=>j.pos[a.t]>0).map(j=>j.nombre);
-  $("#g-evento").innerHTML = `🎲 <b class="${cls(v)}">${a.nom} ${v>0?"+":""}${v}%</b><br><small>${quien.length ? "Le pega a: "+quien.join(", ") : "Nadie la tiene"}</small>`;
-  anotar(`Giro ${G.giro}: <b>${a.nom} (${a.t}) ${v>0?"+":""}${v}%</b> → ${px2(a.px)}${a.veces>1?` (salió ${a.veces} veces)`:""}.`);
+  $("#g-evento").innerHTML = `🎯 <b>${a.nom}</b>…`;
+  await correrDisplay(evento ? null : v);
+  G.giro++; G.ultima = a.t; a.veces++;
+  const quien = G.jug.filter(j=>j.pos[a.t]>0);
+  if(evento){
+    if(Math.random() < 0.65){   // pago de dividendos: cobro en efectivo y la acción ajusta
+      const d = 2 + azar(5);
+      quien.forEach(j => { const cobro = (j.pos[a.t]||0)*a.px*d/100; j.pesos += cobro; j.real[a.t] = (j.real[a.t]||0) + cobro; j.divs = (j.divs||0) + cobro; });
+      a.px = a.px*(1-d/100); a.juego = (a.px/a.ant-1)*100;
+      $("#g-evento").innerHTML = `💰 <b class="up">${a.nom} paga ${d}% de dividendos</b><br><small>${quien.length ? "Cobran: "+quien.map(j=>j.nombre).join(", ")+". La acción ajusta "+d+"%." : "Nadie la tiene. La acción ajusta "+d+"%."}</small>`;
+      anotar(`Giro ${G.giro}: 📣 <b>${a.nom} pagó ${d}% de dividendos</b> en efectivo; la acción ajustó a ${px2(a.px)}.`);
+      const y = yo(); if(y.pos[a.t]) anotar(`Cobraste <b>${pesos(y.pos[a.t]*a.px/(1-d/100)*d/100)}</b> de dividendos de ${a.t}.`);
+    } else {                      // suspensión: no se opera en la tanda
+      a.susp = true;
+      $("#g-evento").innerHTML = `⛔ <b class="down">${a.nom}: cotización suspendida</b><br><small>No se puede comprar ni vender en esta tanda.</small>`;
+      anotar(`Giro ${G.giro}: 📣 <b>${a.nom} suspendida</b>: no opera en esta tanda.`);
+    }
+  } else {
+    a.px = a.px*(1+v/100); a.juego = (a.px/a.ant-1)*100;
+    $("#g-evento").innerHTML = `🎲 <b class="${cls(v)}">${a.nom} ${v>0?"+":""}${v}%</b><br><small>${quien.length ? "Le pega a: "+quien.map(j=>j.nombre).join(", ") : "Nadie la tiene"}</small>`;
+    anotar(`Giro ${G.giro}: <b>${a.nom} (${a.t}) ${v>0?"+":""}${v}%</b> → ${px2(a.px)}${a.veces>1?` (salió ${a.veces} veces)`:""}.`);
+  }
   pintar(); tanda();
+}
+
+// display de variación: números al azar titilando en verde y rojo hasta clavarse en el resultado (null = EVENTO)
+function correrDisplay(fin){
+  const d = $("#disp"), quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  return new Promise(res => {
+    let k = 0, t = 40;
+    const paso = () => {
+      if(k++ < 26 && !quieto){
+        const v = Math.random()*20-10; d.textContent = (v>0?"+":"−") + fmt(Math.abs(v),2) + "%"; d.className = "jr-num " + (v>0?"up":"dn");
+        t *= 1.08; setTimeout(paso, t);
+      } else {
+        if(fin==null){ d.textContent = "📣 EVENTO"; d.className = "jr-num ev fin"; }
+        else { d.textContent = (fin>0?"+":"−") + Math.abs(fin) + "%"; d.className = "jr-num fin " + (fin>0?"up":"dn"); }
+        setTimeout(res, 700);
+      }
+    };
+    paso();
+  });
 }
 
 // caución: se resuelve al girar contra la tasa real del día
@@ -478,7 +522,7 @@ function colocar(j, monto, tasa){
 
 // bots: el Toro compra lo que sube, el Oso vende lo que baja y compra caído, el Tesorero vive de la caución
 function jugarBot(j){
-  const a = acc(G.ultima), k = BOTS.indexOf(j.nombre); if(!a) return;
+  const a = acc(G.ultima), k = BOTS.indexOf(j.nombre); if(!a || a.susp) return;
   const ultimo = a.juego;
   if(k===0){ if(ultimo>0){ const q = comprar(j, a, j.pesos*0.4/a.px); if(q) anotar(`${j.nombre} compró ${a.t}.`); } else if(j.pos[a.t]){ vender(j, a, j.pos[a.t]*0.5); anotar(`${j.nombre} vendió ${a.t}.`); } }
   if(k===1){ if(ultimo<-4){ const q = comprar(j, a, j.pesos*0.5/a.px); if(q) anotar(`${j.nombre} compró ${a.t} barata.`); } else if(ultimo>4 && j.pos[a.t]){ vender(j, a, j.pos[a.t]); anotar(`${j.nombre} vendió ${a.t}.`); } }
@@ -494,10 +538,10 @@ function pintar(){
   $("#g-pesos").textContent = pesos(y.pesos);
   $("#g-tabla").innerHTML = G.acc.map(a => {
     const q = y.pos[a.t]||0, res = resultado(y, a), inv = invertido(y, a), toc = inv>0 || q>0;
-    return `<tr class="${G.ultima===a.t?"nueva":""}"><td><b>${a.t}</b><small>${a.nom}${a.veces?` · salió ${a.veces}×`:""}</small></td><td>${px2(a.px)}</td>
+    return `<tr class="${G.ultima===a.t?"nueva":""}${a.susp?" susp":""}"><td><b>${a.t}</b><small>${a.nom}${a.veces?` · salió ${a.veces}×`:""}${a.susp?' · <span class="jr-tag-s">⛔ suspendida</span>':""}</small></td><td>${px2(a.px)}</td>
       <td class="${cls(a.juego)}">${a.veces ? pct(a.juego) : "—"}</td><td>${q ? fmt(q,0) : "—"}</td><td>${q ? px2((y.costo[a.t]||0)/q) : "—"}</td>
       <td>${toc ? `<b class="${cls(res)}">${res>=0?"+":""}${pesos(res)}</b><small class="r ${cls(res)}">${inv?pct(res/inv*100):""}</small>` : "—"}</td>
-      <td><span class="jr-op"><input data-t="${a.t}" inputmode="numeric" placeholder="${MODO==="vn"?"cant. VN":"$ monto"}"><button class="jr-btn c" data-op="c" data-t="${a.t}">Comprar</button><button class="jr-btn v" data-op="v" data-t="${a.t}" ${q?"":"disabled"}>Vender</button></span></td></tr>`;
+      <td><span class="jr-op"><input data-t="${a.t}" inputmode="numeric" placeholder="${MODO==="vn"?"cant. VN":"$ monto"}"><button class="jr-btn c" data-op="c" data-t="${a.t}" ${a.susp?"disabled":""}>Comprar</button><button class="jr-btn v" data-op="v" data-t="${a.t}" ${q&&!a.susp?"":"disabled"}>Vender</button></span></td></tr>`;
   }).join("");
   G.ultima = G.fase==="tanda" ? G.ultima : null;
   const R = G.jug.map(j=>({j, v:valor(j)})).sort((a,b)=>b.v-a.v);
@@ -512,7 +556,7 @@ function final(){
   const prom = G.acc.reduce((s,a)=>s+a.mov,0)/G.acc.length;
   $("#f-dia").innerHTML = `La rueda que jugaron fue el<b class="dia">${fechaLarga(G.D)}</b>Ese día las ${G.acc.length} acciones de la partida se movieron en promedio <b class="${cls(prom)}">${pct(prom)}</b>` +
     (G.cau.dia!=null ? ` · la caución a 1 día pagó <b>${fmt(G.cau.dia,2)}%</b>` : "");
-  $("#f-rank").innerHTML = res.map((x,i)=>`<div class="fila-r ${x.j===yo()?"yo":""}"><span>${["🥇","🥈","🥉"][i]||(i+1)+"."}</span><span><b>${x.j.nombre}</b>${x.j.cauRes?`<small>Caución: +${pesos(x.j.cauRes)}</small>`:""}</span><span>${pesos(x.v)}</span><b class="${cls(x.v-CAPITAL)}">${pct((x.v/CAPITAL-1)*100)}</b></div>`).join("");
+  $("#f-rank").innerHTML = res.map((x,i)=>`<div class="fila-r ${x.j===yo()?"yo":""}"><span>${["🥇","🥈","🥉"][i]||(i+1)+"."}</span><span><b>${x.j.nombre}</b>${x.j.cauRes||x.j.divs?`<small>${[x.j.divs?`Dividendos: +${pesos(x.j.divs)}`:"", x.j.cauRes?`Caución: +${pesos(x.j.cauRes)}`:""].filter(Boolean).join(" · ")}</small>`:""}</span><span>${pesos(x.v)}</span><b class="${cls(x.v-CAPITAL)}">${pct((x.v/CAPITAL-1)*100)}</b></div>`).join("");
   const y = yo();
   $("#f-cart").innerHTML = G.acc.filter(a=>(y.pos[a.t]||0)>0).map(a => { const q = y.pos[a.t], pm = (y.costo[a.t]||0)/q, r = q*(a.cie-pm);
     return `<tr><td><b>${a.t}</b><small>${a.nom}</small></td><td>${fmt(q,0)}</td><td>${px2(pm)}</td><td>${px2(a.px)}</td><td><b>${px2(a.cie)}</b></td><td><b class="${cls(r)}">${r>=0?"+":""}${pesos(r)}</b></td></tr>`; }).join("")
@@ -529,7 +573,7 @@ $("#modo").addEventListener("click", e => { const b = e.target.closest("button")
   document.querySelectorAll("#modo button").forEach(x=>x.classList.toggle("on", x===b)); if(G) pintar(); });
 $("#g-tabla").addEventListener("click", e => {
   const b = e.target.closest("button[data-op]"); if(!b || G.fase!=="tanda") return;
-  const a = acc(b.dataset.t), inp = document.querySelector(`#g-tabla input[data-t="${a.t}"]`), n = +String(inp.value).replace(/\D/g,"");
+  const a = acc(b.dataset.t), inp = document.querySelector(`#g-tabla input[data-t="${a.t}"]`), n = +String(inp.value).replace(/\D/g,""); if(a.susp) return;
   const y = yo(), compra = b.dataset.op==="c";
   // sin número: comprar con todos los pesos / vender toda la posición
   let q = n ? (MODO==="vn" ? n : (compra ? Math.floor(n/a.px) : Math.ceil(n/a.px))) : (compra ? y.pesos/a.px : (y.pos[a.t]||0));
