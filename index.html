@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<script>(function(){var R="https://raw.githubusercontent.com/brandoniagustin/",W=["https://datos.mercadocontado.com.ar/","https://datos-mercadocontado.brandoniagustin-419.workers.dev/"],f=window.fetch.bind(window);window.fetch=function(u,o){var s=typeof u==="string"?u:"";if(s.indexOf(R)!==0)return f(u,o);var p=s.slice(R.length),q=p.indexOf("?"),a=q<0?p:p.slice(0,q),b=q<0?"":p.slice(q);var i=0;function ir(){if(i>=W.length)return f(u,o);var w=W[i++];return f(w+a+b,o).then(function(r){if(r.ok||r.status===404)return r;throw 0}).catch(ir)}return ir()}})()</script>
+<script>(function(){var t="noche";try{t=localStorage.getItem("tema")||"noche"}catch(e){}var r=document.documentElement;r.setAttribute("data-tema",t);r.setAttribute("data-theme",t==="dia"?"light":"dark")})()</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mercado Contado · La Rueda</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="description" content="La Rueda: el juego de la bolsa argentina con precios reales. Gratis.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_AR">
+<meta property="og:site_name" content="Mercado Contado">
+<meta property="og:title" content="Mercado Contado · La Rueda">
+<meta property="og:description" content="El juego de la bolsa argentina con precios reales: gira la ruleta, operá y descubrí qué día era.">
+<meta property="og:url" content="https://mercadocontado.com.ar/LARUEDA/">
+<meta property="og:image" content="https://mercadocontado.com.ar/og-image.jpg?v=2">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Mercado Contado · La Rueda">
+<meta name="twitter:description" content="El juego de la bolsa argentina con precios reales: gira la ruleta, operá y descubrí qué día era.">
+<meta name="twitter:image" content="https://mercadocontado.com.ar/og-image.jpg?v=2">
+
+<style>
+  :root{--bg:#0d1117;--panel:#151b23;--panel2:#1b222c;--line:#2a333f;--txt:#e6edf3;--mut:#8b97a6;--up:#2fbf71;--down:#f0616d;--acc:#d6a84b}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
+  header{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:22px 28px 18px;border-bottom:1px solid var(--line)}
+  .tit{display:flex;align-items:baseline;flex-wrap:wrap;gap:0}
+  h1{margin:0;font-size:24px;letter-spacing:.2px}
+  header .sub{color:var(--mut);font-size:14px;margin-left:10px}
+  header .hora{color:var(--mut);font-size:13px}
+  header .hora b{color:var(--txt)}
+  main{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;padding:22px 28px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px 16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+  .cab{display:flex;align-items:center;justify-content:flex-start;gap:10px;position:relative;min-height:26px;padding-right:96px}
+  .cab .ico{font-size:22px;line-height:1}
+  .cab h2{margin:0;font-size:15px;letter-spacing:1px;text-transform:uppercase;color:var(--txt)}
+  .cab .est{position:absolute;right:0;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--mut);white-space:nowrap}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--mut)}
+  .est.ab .dot{background:var(--up)} .est.ce .dot{background:var(--down)}
+  .desc{color:var(--mut);font-size:12.5px;margin:-4px 0 0}
+  .filas{display:flex;flex-direction:column;gap:2px}
+  .fila{display:grid;grid-template-columns:1fr auto auto;align-items:baseline;gap:12px;padding:7px 0;border-bottom:1px solid var(--row)}
+  .fila:last-child{border-bottom:0}
+  .fila .n{color:var(--mut);font-size:13px}
+  .fila .v{font-size:20px;font-weight:700}
+  .fila .p{font-size:13px;font-weight:600;min-width:72px;text-align:right}
+  .up{color:var(--up)} .down{color:var(--down)} .flat{color:var(--mut)}
+  .subt{margin:8px 0 0;padding-top:6px;border-top:1px solid var(--line);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+  .fila.ch{padding:4px 0}.fila.ch .v{font-size:15px}
+  #f-podcast audio{width:100%;margin-top:6px}
+  #f-podcast .tit{font-weight:700;font-size:15px}
+  .top5 div{display:flex;align-items:baseline;gap:10px;padding:5px 0;border-bottom:1px solid var(--row);font-size:13.5px} .top5 div:last-child{border-bottom:0}
+  .top5 .pos{color:var(--mut);font-size:12px;width:12px} .top5 .nom{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .top5 b{font-weight:700}
+  .fila.rp{padding:9px 0 11px} .fila.rp .n{font-size:15px;font-weight:700;color:var(--txt)} .fila.rp .v{font-size:30px;font-weight:800} .fila.rp .p{font-size:14px}
+  /* Bonos más compacta: TIR y precio en la misma línea, filas más bajas */
+  #c-bonos .fila{padding:5px 0} #c-bonos .fila .v{font-size:18px} #c-bonos .fila.rp{padding:6px 0 8px} #c-bonos .fila.rp .v{font-size:28px}
+  #c-bonos .subt{margin-top:6px}
+  #c-podcast{align-self:start}
+  /* tira móvil de hechos relevantes (dividendos, balances y recompras) en la tarjeta de Merval */
+  .hr-box{margin-top:auto} .hr-box:not([hidden]) + .pie{margin-top:0}
+  .hr-tira{overflow:hidden;position:relative;border:1px solid var(--line);border-radius:10px;background:var(--panel2,rgba(255,255,255,.03));padding:9px 0;
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+  .hr-pista{display:inline-flex;white-space:nowrap;animation:hrCorrer var(--dur,60s) linear infinite}
+  .hr-tira:hover .hr-pista{animation-play-state:paused}
+  .hr-pista a{margin-right:34px;color:var(--txt);text-decoration:none;font-size:13px;display:inline-flex;align-items:center;gap:7px}
+  .hr-pista a:hover span.t{text-decoration:underline}
+  .hr-pista b{font-weight:800} .hr-pista small{color:var(--mut)}
+  .hr-chip{font-size:10px;font-weight:800;letter-spacing:.05em;padding:2px 7px;border-radius:999px;background:var(--chip);color:var(--mut)}
+  .hr-chip.hoy{background:rgba(47,191,113,.16);color:var(--up)} .hr-chip.res{background:rgba(116,172,223,.18);color:#74acdf} .hr-chip.prox{background:rgba(214,168,75,.16);color:#d6a84b}
+  .hr-chip.div{background:rgba(47,191,113,.16);color:var(--up)} .hr-chip.bal{background:rgba(116,172,223,.18);color:#74acdf} .hr-chip.rec{background:rgba(214,168,75,.16);color:#d6a84b}
+  @keyframes hrCorrer{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  .tes-tira{margin:2px 0 4px}
+  .agenda{grid-column:1/-1;display:flex;align-items:center;gap:12px;margin:0 0 2px}
+  .agenda[hidden]{display:none}
+  .agenda-lbl{flex:none;font-size:11px;font-weight:800;letter-spacing:.12em;color:#d6a84b}
+  .agenda .hr-tira{flex:1;min-width:0}
+  .agenda .hr-pista span.it{margin-right:34px;font-size:13px;display:inline-flex;align-items:center;gap:7px;color:var(--txt)}
+  .hr-chip.dato{background:rgba(116,172,223,.18);color:#74acdf}
+  @media (max-width:600px){ .agenda-lbl .tx{display:none} }
+  @media (prefers-reduced-motion:reduce){ .hr-pista{animation:none} .hr-tira{overflow-x:auto} }
+  .tir2{display:grid;grid-template-columns:auto 1fr 1fr auto;column-gap:14px;align-items:stretch;margin-top:4px}
+  .tir2 > span{display:flex;flex-direction:row;align-items:center;justify-content:flex-end;gap:6px}
+  .tir2 .h{font-size:11px;color:var(--mut);text-align:right} .tir2 .y{color:var(--mut);font-size:13px}
+  .tir2 > span{text-align:right;padding:5px 0;border-bottom:1px solid var(--row)} .tir2 > span:nth-child(-n+4){border-bottom:0;padding:0 0 2px;justify-content:flex-end}
+  .tir2 b{font-size:15.5px;font-weight:700} .tir2 small{color:var(--mut);font-size:11px} .tir2 .y{text-align:left;justify-content:flex-start}
+  #f-podcast .ep{display:flex;gap:14px;align-items:center}
+  #f-podcast .ep img{width:130px;height:130px;border-radius:10px;flex:none;object-fit:cover;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+  .mov{display:grid;grid-template-columns:1fr 1fr;gap:0 22px;margin-top:2px}
+  .mov h4{margin:2px 0 2px;font-size:11px;font-weight:600;color:var(--mut)}
+  .mov div{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid var(--row);font-size:13.5px}
+  .mov div:last-child{border-bottom:0} .mov b{font-weight:700}
+  .spark{width:100%;height:56px;display:block}
+  .pie{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto}
+  .pie small{color:var(--mut);font-size:11.5px}
+  .btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:8px;background:var(--acc);color:#0b1220;font-weight:700;font-size:13px;text-decoration:none;white-space:nowrap}
+  .btn:hover{filter:brightness(1.08)}
+  .vacio{color:var(--mut);font-size:13px;padding:10px 0}
+  footer{color:var(--mut);font-size:12px;padding:6px 28px 28px;line-height:1.6}
+  footer a{color:var(--mut)}
+  @media (max-width:1300px){ main{grid-template-columns:repeat(2,minmax(0,1fr))} }
+  @media (max-width:1000px){ main{grid-template-columns:1fr;padding:16px} header{padding:18px 16px 14px} header .sub{display:block;margin:4px 0 0} footer{padding:6px 16px 24px} }
+</style>
+<style id="tema-dia-noche">
+:root{--line2:#3a4656;--row:#212935;--hover:#18202a;--track:#1f2731;--deep:#111720;--hi:#fff;--txt2:#c9d1d9;--tip:#0d1117f2;--soft:#ffffff0d;--chip:#232b36;
+ --tint-up:#1f3a2b;--tint-down:#3a1f24;--tint-usd:#123a3c;--tint-dl:#3a3018;--t-gold:#e9cf98;--t-up2:#5fd395;--t-blue2:#8fb0f5;--t-red2:#e58b89;color-scheme:dark}
+:root[data-tema=dia]{--bg:#f4f6f9;--panel:#ffffff;--panel2:#eef1f5;--line:#d9dee5;--txt:#1b2129;--mut:#5d6878;--up:#15803d;--down:#c62f3a;--acc:#b7861b;
+ --line2:#c3cad3;--row:#e6e9ee;--hover:#f0f3f7;--track:#e4e8ee;--deep:#f7f9fb;--hi:#0f1720;--txt2:#38424f;--tip:#fffffff5;--soft:#0000000a;--chip:#e9edf2;
+ --tint-up:#dcf3e4;--tint-down:#fbe1e3;--tint-usd:#d8f1f2;--tint-dl:#f6ecd2;--t-gold:#8a6414;--t-up2:#15803d;--t-blue2:#2f5fd0;--t-red2:#b4232f;color-scheme:light}
+:root[data-tema=dia] body{background:var(--bg);color:var(--txt)}
+:root[data-tema=dia] [style*="box-shadow"],:root[data-tema=dia] .tip{box-shadow:0 6px 24px rgba(20,30,45,.14)!important}
+[stroke="var(--line2)"]{stroke:var(--line2)}[stroke="var(--mut)"]{stroke:var(--mut)}[stroke="var(--row)"]{stroke:var(--row)}
+
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@1,600&family=Inter:wght@300;900&display=swap" rel="stylesheet">
+<style id="cabecera-argy">
+/* cabecera común del sitio (mismo estilo que FCI) */
+:root{--acab-hi:#fff;--acab-mut:#8b97a6;--acab-txt:#e6edf3;--acab-line:#2a333f;--acab-cel:#74acdf;--acab-sombra:0 2px 10px rgba(13,17,23,.85),0 0 2px rgba(13,17,23,.9)}
+:root[data-tema=dia]{--acab-hi:#0f1720;--acab-mut:#5d6878;--acab-txt:#1b2129;--acab-line:#d9dee5;--acab-cel:#3f7fbf;--acab-sombra:none}
+.acab{position:relative;padding:12px 28px 10px;border-bottom:1px solid var(--acab-line);text-align:center;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  background:radial-gradient(ellipse at 50% 0%,rgba(116,172,223,.14),transparent 65%)}
+:root[data-tema=dia] .acab{background:radial-gradient(ellipse at 50% 0%,rgba(116,172,223,.22),transparent 65%)}
+.acab .acab-tit,.acab .acab-der{position:relative;z-index:1}
+.acab-tit{display:flex;flex-direction:column;align-items:center}
+.acab h1.acab-h,.acab-tit h1.acab-h{margin:0;padding:0;display:flex;flex-direction:column;align-items:center;font-weight:400;font-size:inherit;line-height:normal;letter-spacing:normal;text-transform:none;gap:0;border:0;background:none}
+.acab-h .t-k{font-family:"Crimson Text",Georgia,serif;font-style:italic;font-weight:600;font-size:18px;color:var(--acab-cel);letter-spacing:.02em;text-shadow:var(--acab-sombra)}
+.acab-h .t-m{font-family:Inter,system-ui,sans-serif;font-weight:900;font-size:34px;letter-spacing:-.01em;line-height:1.05;color:var(--acab-hi);text-shadow:var(--acab-sombra)}
+.acab-h .t-s{font-family:Inter,system-ui,sans-serif;font-weight:300;font-size:15px;letter-spacing:.5em;margin:4px 0 0 .5em;color:var(--acab-cel);text-shadow:var(--acab-sombra)}
+.acab-bandera{display:flex;width:120px;height:4px;margin-top:8px;border-radius:3px;overflow:hidden}
+.acab-bandera b{flex:1;background:#74acdf} .acab-bandera b:nth-child(2){background:#fff}
+:root[data-tema=dia] .acab-bandera b:nth-child(2){background:#e6eaf0}
+.acab-der{color:var(--acab-mut);font-size:12.5px;text-align:right;position:absolute;right:28px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.acab-der b{color:var(--acab-txt)}
+.acab-izq{position:absolute;left:28px;top:50%;transform:translateY(-50%);z-index:1;display:flex;flex-direction:column;align-items:flex-start;gap:7px;font-size:12px;color:var(--acab-mut)}
+.acab-izq .redes{display:flex;align-items:center;gap:6px}
+.acab-izq .redes .lbl{margin-right:2px;letter-spacing:.04em}
+.acab-izq .redes a{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:999px;border:1px solid var(--line);color:var(--acab-txt);text-decoration:none;transition:background .15s}
+.acab-izq .redes a:hover{background:var(--hover)}
+.acab-izq .pod{display:inline-flex;align-items:center;gap:8px;padding:5px 12px 5px 6px;border-radius:999px;border:1px solid var(--line);color:var(--acab-txt);text-decoration:none;font-weight:600;white-space:nowrap}
+.acab-izq .pod.hoy{border-color:#1DB954;background:rgba(29,185,84,.12)}
+.acab-izq .pod:hover{background:var(--hover)}
+.acab-izq .pod small{color:var(--acab-mut);font-weight:500}
+@media (max-width:1500px){.acab-izq .redes .lbl{display:none}.acab-izq .pod:not(.hoy){display:none}.acab-izq .pod>span{display:none}.acab-izq .pod{padding:4px;gap:0}.acab-izq{flex-direction:row;gap:6px}.acab-izq .pod.hoy::after{content:"HOY";font-size:10px;font-weight:800;color:#1DB954;margin:0 4px 0 6px}}
+@media (max-width:1200px){.acab .acab-izq{position:static;transform:none;justify-content:center;margin:6px 0 2px}}
+@media (max-width:1000px){ .acab{padding:8px 16px 6px} .acab-h .t-m{font-size:22px} .acab-h .t-s{font-size:11px;letter-spacing:.35em} .acab-h .t-k{font-size:14px} .acab-bandera{margin-top:5px}
+  .acab-der{position:static;transform:none;align-items:center;text-align:center;margin-top:6px} }
+</style>
+<style id="panel-titulo">
+/* el subtítulo del Panel es largo: con menos de 1400 px el "Actualizado" pasa abajo del título para no pisarlo */
+.acab-h .t-s{letter-spacing:.38em}
+@media (max-width:1400px){ .acab-der{position:static;transform:none;align-items:center;text-align:center;margin-top:6px} }
+</style>
+<style>.aviso-legal{margin:12px auto 0;padding-top:10px;border-top:1px solid rgba(128,128,128,.28);text-align:center;font-size:12px;line-height:1.6;max-width:980px}.aviso-legal b{font-weight:600}</style>
+<style>.leyenda-autor{margin:4px 0 0;text-align:center;font-size:12px;font-style:italic;opacity:.72;line-height:1.5}.leyenda-autor span{white-space:nowrap}</style>
+<style>.acab .acab-der{position:absolute!important;right:28px;top:50%!important;transform:translateY(-50%)!important;display:flex;flex-direction:column;align-items:flex-end;gap:4px;text-align:right}
+@media (max-width:1200px){.acab .acab-der{position:static!important;transform:none!important;align-items:center;text-align:center;margin-top:6px}}
+.cab-pill{display:inline-flex;align-items:center;gap:7px;padding:4px 11px;border-radius:999px;background:rgba(128,128,128,.12);border:1px solid rgba(128,128,128,.3);color:var(--acab-txt);font-weight:600;font-size:12px;letter-spacing:.4px}
+.cab-dot{width:8px;height:8px;border-radius:50%;background:#d6a84b}
+.cab-pill.vivo .cab-dot{background:#2fbf71;animation:cabPulso 1.8s infinite}
+@keyframes cabPulso{0%{box-shadow:0 0 0 0 rgba(47,191,113,.55)}70%{box-shadow:0 0 0 8px rgba(47,191,113,0)}100%{box-shadow:0 0 0 0 rgba(47,191,113,0)}}</style>
+</head>
+<style id="juego">
+main.jr [hidden]{display:none!important}
+main.jr{grid-template-columns:minmax(0,1fr)}
+.jr-ancho{grid-column:1/-1}
+.jr-reglas{margin:0;padding-left:20px;color:var(--mut);font-size:14px;line-height:1.7} .jr-reglas b{color:var(--txt)}
+.jr-ini{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:flex-end}
+.jr-campo{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--mut);letter-spacing:.06em;text-transform:uppercase}
+.jr-campo input,.jr-campo select{background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--txt);padding:9px 12px;font-size:15px;min-width:180px;text-transform:none;letter-spacing:0}
+.jr-btn{background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:9px 14px;font-size:14px;font-weight:600;cursor:pointer}
+.jr-btn:hover{border-color:var(--acc)} .jr-btn:disabled{opacity:.45;cursor:default}
+.jr-prim{background:var(--acc);border-color:var(--acc);color:#1a1405}
+.jr-nota{font-size:12px;color:var(--mut);margin:0}
+.jr-barra{display:flex;flex-wrap:wrap;gap:10px 26px;align-items:center;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
+.jr-barra>div{display:flex;flex-direction:column} .jr-barra b{font-size:18px} .jr-barra #b-listo{margin-left:auto}
+.jr-lbl{font-size:11px;color:var(--mut);letter-spacing:.06em;text-transform:uppercase}
+#g-reloj.urge{color:var(--down)}
+.jr-grid{display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);gap:18px}
+.jr-col{display:flex;flex-direction:column;gap:12px;min-width:0}
+.jr-rue{position:relative;width:100%;max-width:300px;margin:0 auto}
+.jr-rue svg{width:100%;height:auto;display:block}
+.jr-rue svg #rueda{transition:transform 3.2s cubic-bezier(.17,.67,.2,1)}
+.jr-flecha{position:absolute;top:-6px;left:50%;transform:translateX(-50%);color:var(--acc);font-size:22px;text-shadow:0 2px 4px rgba(0,0,0,.5)}
+.jr-evento{text-align:center;font-size:15px;padding:10px;border-radius:10px;background:rgba(214,168,75,.08);border:1px solid rgba(214,168,75,.25);min-height:44px}
+.jr-evento b{font-size:20px}
+.jr-subt{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:2px 0}
+.jr-cau{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.jr-cau-in{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12px;color:var(--mut)}
+.jr-cau-in input{width:110px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;color:var(--txt);padding:6px 8px;font-size:13px;margin-left:4px}
+.jr-cau-in label:nth-child(2) input{width:60px}
+.jr-rank div.fila-r{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--row);font-size:14px}
+.jr-rank .yo{color:var(--acc);font-weight:700}
+.jr-tabla{overflow-x:auto}
+.jr-tabla table{width:100%;border-collapse:collapse;font-size:13.5px}
+.jr-tabla th{text-align:right;color:var(--mut);font-weight:600;font-size:11px;letter-spacing:.04em;text-transform:uppercase;padding:6px 8px;border-bottom:1px solid var(--line)}
+.jr-tabla td{text-align:right;padding:7px 8px;border-bottom:1px solid var(--row);white-space:nowrap}
+.jr-tabla th:first-child,.jr-tabla td:first-child{text-align:left}
+.jr-tabla td:first-child small{display:block;color:var(--mut);font-size:11px}
+.jr-tabla tr.rev td{background:rgba(116,172,223,.06)}
+.jr-tabla tr.nueva td{animation:jrFlash 1.6s ease-out}
+@keyframes jrFlash{0%{background:rgba(214,168,75,.35)}100%{background:transparent}}
+.jr-op{display:inline-flex;gap:4px;align-items:center}
+.jr-op input{width:64px;background:var(--panel2);border:1px solid var(--line);border-radius:7px;color:var(--txt);padding:4px 6px;font-size:12.5px}
+.jr-op button{padding:4px 8px;font-size:12px;border-radius:7px}
+.jr-op .c{color:var(--up)} .jr-op .v{color:var(--down)}
+.jr-log{max-height:220px;overflow:auto;font-size:13px;color:var(--mut);display:flex;flex-direction:column-reverse;gap:4px}
+.jr-log div b{color:var(--txt)}
+.jr-revela{text-align:center;padding:14px;border-radius:12px;background:rgba(214,168,75,.09);border:1px solid rgba(214,168,75,.3);font-size:15px}
+.jr-revela b.dia{display:block;font-size:26px;margin:4px 0;color:var(--acc)}
+#f-rank .fila-r{display:grid;grid-template-columns:40px 1fr auto auto;gap:12px;align-items:baseline;padding:9px 4px;border-bottom:1px solid var(--row);font-size:15px}
+#f-rank .fila-r b{font-size:17px} #f-rank .yo{color:var(--acc)}
+#f-rank small{color:var(--mut);display:block;font-size:12px}
+.jr-movs{display:flex;flex-wrap:wrap;gap:6px}
+.jr-movs span{padding:4px 9px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);font-size:12.5px}
+.vacio{color:var(--mut);font-size:13px;padding:8px 0}
+@media (max-width:860px){ .jr-grid{grid-template-columns:minmax(0,1fr)} .jr-barra #b-listo{margin-left:0;width:100%} .jr-rue{max-width:240px} }
+</style>
+</head>
+<body>
+<div class="acab">
+  <div class="acab-tit"><h1 class="acab-h"><span class="t-k">Mercado Argy</span><span class="t-m">LA RUEDA</span><span class="t-s">EL JUEGO DE LA BOLSA · NIVEL PRINCIPIANTE</span></h1><i class="acab-bandera"><b></b><b></b><b></b></i><p class="leyenda-autor">Juego con datos reales de mercado. No constituye una recomendación de inversión. · <span>Autor: @brandoniagustin</span></p></div>
+  <div class="acab-der"><span class="cab-pill"><span class="cab-dot"></span><span>PROTOTIPO</span></span><span>Versión de prueba</span><span hidden><span id="cab-pill"></span><span id="cab-pilltxt"></span><b id="cab-tick"></b></span></div>
+</div>
+
+<main class="jr">
+  <!-- inicio -->
+  <section class="card jr-ancho" id="v-inicio">
+    <div class="cab"><span class="ico">🎡</span><h2>¿Cómo se juega?</h2></div>
+    <ol class="jr-reglas">
+      <li><b>Se sortea un día real</b> de la bolsa argentina de los últimos dos años. Nadie sabe cuál es.</li>
+      <li><b>Cada jugador recibe $10.000.000:</b> 70% en acciones del panel líder sorteadas al azar y 30% en pesos, valuado al cierre del día anterior.</li>
+      <li><b>Gira la ruleta</b> y revela cuánto se movió de verdad una acción ese día. Le pega a todos los que la tienen.</li>
+      <li><b>Después de cada giro hay una tanda</b> para comprar y vender. Las acciones que ya salieron operan a su precio de cierre; las que no salieron, al precio del día anterior. ¡Deducí qué va a pasar con las que faltan!</li>
+      <li><b>Caución:</b> podés colocar pesos a 1 día a la tasa que elijas. Si pedís más de lo que pagó el mercado ese día, quedás afuera.</li>
+      <li><b>Al final</b> se valúa todo al cierre real, gana el mayor rendimiento y se revela qué día era.</li>
+    </ol>
+    <div class="jr-ini">
+      <label class="jr-campo"><span>Tu nombre</span><input id="nombre" maxlength="16" placeholder="Jugador" autocomplete="off"></label>
+      <label class="jr-campo"><span>Duración de cada tanda</span><select id="dur"><option value="45">45 segundos</option><option value="60" selected>1 minuto</option><option value="90">1 minuto y medio</option><option value="120">2 minutos</option></select></label>
+      <button class="jr-btn jr-prim" id="b-jugar">🎲 Jugar contra 3 bots</button>
+    </div>
+    <p class="jr-nota" id="ini-estado">Prototipo para probar las reglas: por ahora jugás contra bots en tu navegador. El multijugador en vivo viene después.</p>
+  </section>
+
+  <!-- partida -->
+  <section class="card jr-ancho" id="v-juego" hidden>
+    <div class="jr-barra">
+      <div><span class="jr-lbl">Giro</span><b id="g-giro">0 / 0</b></div>
+      <div><span class="jr-lbl">Tanda</span><b id="g-reloj">—</b></div>
+      <div><span class="jr-lbl">Tu patrimonio</span><b id="g-pat">—</b> <small id="g-rend"></small></div>
+      <div><span class="jr-lbl">Pesos disponibles</span><b id="g-pesos">—</b></div>
+      <button class="jr-btn" id="b-listo">Listo, siguiente giro ▸</button>
+    </div>
+    <div class="jr-grid">
+      <div class="jr-col">
+        <div class="jr-rue"><svg id="ruleta" viewBox="-110 -110 220 220"></svg><div class="jr-flecha">▼</div></div>
+        <div class="jr-evento" id="g-evento">La ruleta está por girar…</div>
+        <div class="jr-cau">
+          <div class="jr-subt">💰 Caución a 1 día</div>
+          <div class="jr-cau-in"><label>Monto $<input id="c-monto" inputmode="numeric" autocomplete="off"></label><label>Tasa TNA %<input id="c-tasa" inputmode="decimal" autocomplete="off" placeholder="ej. 30"></label><button class="jr-btn" id="b-cau">Colocar</button></div>
+          <div class="jr-nota" id="c-estado">Los pesos colocados no se pueden usar para comprar. Se resuelve al cierre.</div>
+        </div>
+        <div class="jr-rank"><div class="jr-subt">🏆 Posiciones</div><div id="g-rank"></div></div>
+      </div>
+      <div class="jr-col jr-col2">
+        <div class="jr-subt">📋 Acciones de esta partida</div>
+        <div class="jr-tabla"><table><thead><tr><th>Acción</th><th>Precio</th><th>Var. del día</th><th>Tenés</th><th>Valor</th><th>Operar</th></tr></thead><tbody id="g-tabla"></tbody></table></div>
+        <div class="jr-subt">📜 Lo que pasó</div>
+        <div class="jr-log" id="g-log"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- final -->
+  <section class="card jr-ancho" id="v-fin" hidden>
+    <div class="cab"><span class="ico">🏁</span><h2>Cierre de la rueda</h2></div>
+    <div class="jr-revela" id="f-dia"></div>
+    <div id="f-rank"></div>
+    <div class="jr-subt">Cómo se movió cada acción ese día</div>
+    <div class="jr-movs" id="f-movs"></div>
+    <button class="jr-btn jr-prim" id="b-otra">🎲 Jugar otra</button>
+  </section>
+</main>
+
+<footer>
+  <div class="aviso-legal">Juego con fines educativos y de entretenimiento. Usa precios históricos reales; no constituye una recomendación de inversión.<br>Desarrollado por <b>Agustín Brandoni</b>, Contador Público, Magíster en Finanzas e idóneo en mercado de capitales, en base a información pública de BYMA y BCRA.</div>
+</footer>
+
+<script>
+(() => {   // La Rueda · prototipo nivel Principiante (un jugador contra bots, datos reales de BYMA y BCRA)
+const $ = s => document.querySelector(s);
+const BYMA = "https://open.bymadata.com.ar/vanoms-be-core/rest/api/bymadata/free/chart/historical-series/history";
+const BCRA = "https://api.bcra.gob.ar/estadisticas/v4.0/monetarias/";
+const fmt = (v, d=2) => v==null || isNaN(v) ? "—" : Number(v).toLocaleString("es-AR",{minimumFractionDigits:d, maximumFractionDigits:d});
+const pesos = v => "$ " + fmt(v, 0);
+const pct = v => (v>0?"+":"") + fmt(v, 2) + "%";
+const azar = n => Math.floor(Math.random()*n);
+const mezclar = a => { a = [...a]; for(let i=a.length-1;i>0;i--){ const j=azar(i+1); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const DIAS = ["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+const fechaLarga = f => { const d = new Date(f+"T12:00:00"); return `${DIAS[d.getDay()]} ${f.slice(8,10)}/${f.slice(5,7)}/${f.slice(0,4)}`; };
+
+// panel líder: ticker y nombre para mostrar
+const PANEL = {GGAL:"Galicia", YPFD:"YPF", PAMP:"Pampa Energía", BMA:"Banco Macro", BBAR:"BBVA Argentina", SUPV:"Supervielle", TXAR:"Ternium",
+  ALUA:"Aluar", CEPU:"Central Puerto", TGSU2:"TGS", TGNO4:"TGN", EDN:"Edenor", CRES:"Cresud", LOMA:"Loma Negra", COME:"Comercial del Plata",
+  MIRG:"Mirgor", TRAN:"Transener", VALO:"Grupo Valores", BYMA:"BYMA", METR:"Metrogas", IRSA:"IRSA", TECO2:"Telecom", CVH:"Cablevisión"};
+const N_ACCIONES = 12, CAPITAL = 10e6, BOTS = ["Bot Toro 🐂", "Bot Oso 🐻", "Bot Tesorero 🏦"];
+
+const hist = {};   // ticker -> Map(fecha -> {o,c})
+async function historia(t){
+  if(hist[t]) return hist[t];
+  const to = Math.floor(Date.now()/1000), from = to - 760*86400;
+  const j = await fetch(`${BYMA}?symbol=${encodeURIComponent(t+" 24HS")}&resolution=D&from=${from}&to=${to}`).then(r=>r.json()).catch(()=>null);
+  const M = new Map();
+  if(j && j.s==="ok") j.t.forEach((x,i) => M.set(new Date(x*1000).toLocaleDateString("en-CA",{timeZone:"America/Argentina/Buenos_Aires"}), {o:j.o[i], c:j.c[i]}));
+  return hist[t] = M;
+}
+async function tasaCaucion(f){   // BCRA var. 150: pases entre terceros a 1 día (caución), TNA
+  const d = new Date(f+"T12:00:00"); d.setDate(d.getDate()-10);
+  const j = await fetch(`${BCRA}150?desde=${d.toISOString().slice(0,10)}&hasta=${f}&limit=50`).then(r=>r.json()).catch(()=>null);
+  const L = ((j && j.results && j.results[0] && j.results[0].detalle) || []).sort((a,b)=>a.fecha<b.fecha?-1:1);
+  const hoy = L.filter(x=>x.fecha<=f).pop(), ayer = L.filter(x=>x.fecha<f).pop();
+  return {dia: hoy ? +hoy.valor : null, ayer: ayer ? +ayer.valor : null};
+}
+
+let G = null, reloj = null;
+const precio = a => a.rev ? a.cie : a.ant;
+const valor = j => j.pesos + j.cau.reduce((s,c)=>s+c.monto,0) + G.acc.reduce((s,a)=>s+(j.pos[a.t]||0)*precio(a),0);
+const yo = () => G.jug[0];
+
+async function nuevaPartida(){
+  $("#b-jugar").disabled = true; $("#ini-estado").textContent = "Sorteando la rueda y bajando precios reales…";
+  try{
+    const base = await historia("GGAL"), fechas = [...base.keys()].sort();
+    let intentos = 0, acc = [], D, A;
+    while(intentos++ < 6){
+      const i = 1 + azar(fechas.length-1); D = fechas[i]; A = fechas[i-1];
+      acc = [];
+      for(const t of mezclar(Object.keys(PANEL))){
+        if(acc.length >= N_ACCIONES) break;
+        const M = await historia(t), a = M.get(A), d = M.get(D);
+        if(!a || !d || !(a.c>0) || !(d.c>0)) continue;
+        const mov = (d.c/a.c-1)*100; if(Math.abs(mov) > 35) continue;   // descarta datos raros (splits, errores)
+        acc.push({t, nom:PANEL[t], ant:a.c, cie:d.c, mov, rev:false});
+      }
+      if(acc.length >= 8) break;
+    }
+    const cau = await tasaCaucion(D);
+    G = {D, A, acc, cau, giro:0, orden:mezclar(acc.map(a=>a.t)), fase:"ruleta", log:[]};
+    const nombre = ($("#nombre").value || "Jugador").trim().slice(0,16);
+    G.jug = [nombre, ...BOTS].map((n,k) => cartera(n, k>0));
+    $("#v-inicio").hidden = true; $("#v-juego").hidden = false; $("#v-fin").hidden = true;
+    $("#c-monto").value = ""; $("#c-tasa").value = ""; $("#c-estado").textContent = "Los pesos colocados no se pueden usar para comprar. Se resuelve al cierre.";
+    anotar(`Se sorteó una rueda. Arrancan todos con <b>${pesos(CAPITAL)}</b>.` + (cau.ayer ? ` Dato útil: el día anterior la caución a 1 día promedió <b>${fmt(cau.ayer,2)}%</b>.` : ""));
+    pintar(); dibujarRuleta(); setTimeout(girar, 900);
+  }catch(e){ console.log(e); $("#ini-estado").textContent = "No se pudieron bajar los precios. Probá de nuevo en un rato."; }
+  $("#b-jugar").disabled = false;
+}
+
+function cartera(nombre, bot){
+  const j = {nombre, bot, pesos:CAPITAL, pos:{}, cau:[]};
+  const elegidas = mezclar(G.acc).slice(0, 3 + azar(2)), pesosRand = elegidas.map(()=>0.5+Math.random()), tot = pesosRand.reduce((a,b)=>a+b,0);
+  elegidas.forEach((a,i) => { const monto = CAPITAL*0.7*pesosRand[i]/tot, q = Math.floor(monto/a.ant); j.pos[a.t] = q; j.pesos -= q*a.ant; });
+  return j;
+}
+
+// ---------- ruleta
+function dibujarRuleta(){
+  const quedan = G.acc.filter(a=>!a.rev), n = Math.max(quedan.length,1), cols = ["#1f3a5f","#2b4c7e","#14263d","#24405f"];
+  let g = `<g id="rueda">`;
+  quedan.forEach((a,i) => {
+    const a0 = (i/n)*2*Math.PI - Math.PI/2, a1 = ((i+1)/n)*2*Math.PI - Math.PI/2, r = 100;
+    const p = (ang,rad) => `${(Math.cos(ang)*rad).toFixed(2)},${(Math.sin(ang)*rad).toFixed(2)}`;
+    g += n===1 ? `<circle r="100" fill="${cols[0]}"/>` : `<path d="M0,0 L${p(a0,r)} A${r},${r} 0 ${a1-a0>Math.PI?1:0},1 ${p(a1,r)} Z" fill="${cols[i%4]}" stroke="var(--bg)" stroke-width="1.5"/>`;
+    const am = (a0+a1)/2, tx = Math.cos(am)*66, ty = Math.sin(am)*66, rot = am*180/Math.PI;
+    g += `<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" transform="rotate(${(rot+90).toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)})" text-anchor="middle" dominant-baseline="middle" font-size="${n>9?9:11}" font-weight="700" fill="#e6edf3">${a.t}</text>`;
+  });
+  g += `</g><circle r="16" fill="var(--acc)" stroke="var(--bg)" stroke-width="3"/><text y="4" text-anchor="middle" font-size="11" font-weight="800" fill="#1a1405">${G.acc.length - quedan.length}</text>`;
+  $("#ruleta").innerHTML = g;
+  G.quedan = quedan;
+}
+function girar(){
+  if(!G) return;
+  const t = G.orden[G.giro], i = G.quedan.findIndex(a=>a.t===t), n = G.quedan.length;
+  const centro = (i+0.5)/n*360;   // grados desde arriba (en sentido horario)
+  const vueltas = 4 + azar(2), fin = vueltas*360 - centro;
+  $("#g-evento").innerHTML = "🎡 Girando…"; $("#b-listo").disabled = true; G.fase = "ruleta";
+  const r = $("#rueda"); r.style.transformOrigin = "0 0"; r.style.transform = "rotate(0deg)";
+  requestAnimationFrame(() => requestAnimationFrame(() => { r.style.transform = `rotate(${fin}deg)`; }));
+  setTimeout(() => revelar(t), 3400);
+}
+function revelar(t){
+  const a = G.acc.find(x=>x.t===t); a.rev = true; G.giro++; G.nueva = t;
+  const quien = G.jug.filter(j=>j.pos[t]>0).map(j=>j.nombre);
+  $("#g-evento").innerHTML = `🎲 <b class="${a.mov>=0?"up":"down"}">${a.nom} ${pct(a.mov)}</b><br><small>${quien.length ? "Le pega a: "+quien.join(", ") : "Nadie la tenía"}</small>`;
+  anotar(`Giro ${G.giro}: <b>${a.nom} (${a.t}) ${pct(a.mov)}</b>. Pasa de ${pesos(a.ant)} a ${pesos(a.cie)}.`);
+  pintar(); tanda();
+}
+
+// ---------- tandas
+function tanda(){
+  G.fase = "tanda"; $("#b-listo").disabled = false;
+  let s = +$("#dur").value || 60; const el = $("#g-reloj");
+  const tic = () => { el.textContent = `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`; el.classList.toggle("urge", s<=10); if(s--<=0) finTanda(); };
+  clearInterval(reloj); tic(); reloj = setInterval(tic, 1000);
+}
+function finTanda(){
+  if(!G || G.fase!=="tanda") return;
+  clearInterval(reloj); G.fase = "espera"; $("#g-reloj").textContent = "—"; $("#b-listo").disabled = true;
+  G.jug.filter(j=>j.bot).forEach(jugarBot);
+  pintar();
+  if(G.giro >= G.acc.length) return setTimeout(final, 900);
+  dibujarRuleta(); setTimeout(girar, 700);
+}
+
+function comprar(j, a, monto){
+  const q = Math.floor(Math.min(monto, j.pesos)/precio(a)); if(q<=0) return 0;
+  j.pesos -= q*precio(a); j.pos[a.t] = (j.pos[a.t]||0)+q; return q;
+}
+function vender(j, a, monto){
+  const tiene = j.pos[a.t]||0, q = Math.min(tiene, Math.ceil(monto/precio(a))); if(q<=0) return 0;
+  j.pesos += q*precio(a); j.pos[a.t] = tiene-q; return q;
+}
+function colocar(j, monto, tasa){
+  monto = Math.min(monto, j.pesos); if(!(monto>0) || !(tasa>0)) return false;
+  j.pesos -= monto; j.cau.push({monto, tasa}); return true;
+}
+
+// bots simples: siguen el humor de lo que ya salió
+function jugarBot(j){
+  const revs = G.acc.filter(a=>a.rev), humor = revs.reduce((s,a)=>s+a.mov,0)/Math.max(revs.length,1), pend = G.acc.filter(a=>!a.rev);
+  const k = BOTS.indexOf(j.nombre);
+  if(k===2 && !j.cau.length && G.cau.ayer) colocar(j, j.pesos*0.6, +(G.cau.ayer*(0.85+Math.random()*0.3)).toFixed(1));
+  if(!pend.length) return;
+  if(humor > 0.8 || (k===0 && Math.random()<0.5)){ const a = pend[azar(pend.length)]; const q = comprar(j, a, j.pesos*0.5); if(q) anotar(`${j.nombre} compró ${a.t}.`); }
+  else if(humor < -0.8 || (k===1 && Math.random()<0.5)){ const a = pend.find(x=>(j.pos[x.t]||0)>0); if(a){ vender(j, a, (j.pos[a.t]||0)*precio(a)*0.6); anotar(`${j.nombre} vendió ${a.t}.`); } }
+}
+
+// ---------- pantalla
+function pintar(){
+  const y = yo(), v = valor(y);
+  $("#g-giro").textContent = `${G.giro} / ${G.acc.length}`;
+  $("#g-pat").textContent = pesos(v);
+  $("#g-rend").innerHTML = `<span class="${v>=CAPITAL?"up":"down"}">${pct((v/CAPITAL-1)*100)}</span>`;
+  $("#g-pesos").textContent = pesos(y.pesos);
+  $("#g-tabla").innerHTML = G.acc.map(a => {
+    const q = y.pos[a.t]||0;
+    return `<tr class="${a.rev?"rev":""}${G.nueva===a.t?" nueva":""}"><td><b>${a.t}</b><small>${a.nom}</small></td><td>${pesos(precio(a))}</td>
+      <td>${a.rev ? `<b class="${a.mov>=0?"up":"down"}">${pct(a.mov)}</b>` : `<span class="flat">¿?</span>`}</td><td>${q ? fmt(q,0) : "—"}</td><td>${q ? pesos(q*precio(a)) : "—"}</td>
+      <td><span class="jr-op"><input data-t="${a.t}" inputmode="numeric" placeholder="$ monto"><button class="jr-btn c" data-op="c" data-t="${a.t}">Comprar</button><button class="jr-btn v" data-op="v" data-t="${a.t}" ${q?"":"disabled"}>Vender</button></span></td></tr>`;
+  }).join("");
+  G.nueva = null;
+  const R = G.jug.map(j=>({j, v:valor(j)})).sort((a,b)=>b.v-a.v);
+  $("#g-rank").innerHTML = R.map((x,i)=>`<div class="fila-r ${x.j===y?"yo":""}"><span>${i+1}. ${x.j.nombre}</span><span>${pct((x.v/CAPITAL-1)*100)}</span></div>`).join("");
+  $("#g-log").innerHTML = G.log.map(l=>`<div>${l}</div>`).join("");
+}
+function anotar(t){ G.log.push(t); }
+
+function final(){
+  G.fase = "fin";
+  const res = G.jug.map(j => {
+    let cauTxt = [], cauFin = 0;
+    j.cau.forEach(c => { const ok = G.cau.dia!=null && c.tasa <= G.cau.dia; const int = ok ? c.monto*c.tasa/100/365 : 0; cauFin += c.monto+int;
+      cauTxt.push(ok ? `caución ${pesos(c.monto)} al ${fmt(c.tasa,1)}%: +${pesos(int)}` : `caución ${pesos(c.monto)} al ${fmt(c.tasa,1)}%: quedó afuera por tasa`); });
+    const v = j.pesos + cauFin + G.acc.reduce((s,a)=>s+(j.pos[a.t]||0)*a.cie,0);
+    return {j, v, cauTxt};
+  }).sort((a,b)=>b.v-a.v);
+  const prom = G.acc.reduce((s,a)=>s+a.mov,0)/G.acc.length;
+  $("#f-dia").innerHTML = `La rueda que jugaron fue el<b class="dia">${fechaLarga(G.D)}</b>Las ${G.acc.length} acciones de la partida se movieron en promedio <b class="${prom>=0?"up":"down"}">${pct(prom)}</b>` +
+    (G.cau.dia!=null ? ` · la caución a 1 día pagó <b>${fmt(G.cau.dia,2)}%</b>` : "");
+  $("#f-rank").innerHTML = res.map((x,i)=>`<div class="fila-r ${x.j===yo()?"yo":""}"><span>${["🥇","🥈","🥉"][i]||(i+1)+"."}</span><span><b>${x.j.nombre}</b>${x.cauTxt.length?`<small>${x.cauTxt.join(" · ")}</small>`:""}</span><span>${pesos(x.v)}</span><b class="${x.v>=CAPITAL?"up":"down"}">${pct((x.v/CAPITAL-1)*100)}</b></div>`).join("");
+  $("#f-movs").innerHTML = [...G.acc].sort((a,b)=>b.mov-a.mov).map(a=>`<span>${a.t} <b class="${a.mov>=0?"up":"down"}">${pct(a.mov)}</b></span>`).join("");
+  $("#v-juego").hidden = true; $("#v-fin").hidden = false; window.scrollTo({top:0, behavior:"smooth"});
+}
+
+// ---------- eventos
+$("#b-jugar").onclick = nuevaPartida;
+$("#b-otra").onclick = () => { $("#v-fin").hidden = true; $("#v-inicio").hidden = false; };
+$("#b-listo").onclick = finTanda;
+$("#g-tabla").addEventListener("click", e => {
+  const b = e.target.closest("button[data-op]"); if(!b || G.fase!=="tanda") return;
+  const a = G.acc.find(x=>x.t===b.dataset.t), inp = document.querySelector(`#g-tabla input[data-t="${a.t}"]`), monto = +String(inp.value).replace(/\D/g,"");
+  const y = yo();
+  if(b.dataset.op==="c"){ const q = comprar(y, a, monto || y.pesos); if(q) anotar(`Compraste <b>${fmt(q,0)} ${a.t}</b> a ${pesos(precio(a))}.`); }
+  else { const q = vender(y, a, monto || (y.pos[a.t]||0)*precio(a)); if(q) anotar(`Vendiste <b>${fmt(q,0)} ${a.t}</b> a ${pesos(precio(a))}.`); }
+  pintar();
+});
+$("#g-tabla").addEventListener("input", e => { if(e.target.matches("input")){ const n = +e.target.value.replace(/\D/g,""); e.target.value = n ? n.toLocaleString("es-AR") : ""; } });
+$("#c-monto").addEventListener("input", e => { const n = +e.target.value.replace(/\D/g,""); e.target.value = n ? n.toLocaleString("es-AR") : ""; });
+$("#b-cau").onclick = () => {
+  if(!G || G.fase!=="tanda") return;
+  const m = +$("#c-monto").value.replace(/\D/g,""), t = +String($("#c-tasa").value).replace(",",".");
+  if(!(t>0 && t<300)) { $("#c-estado").textContent = "Poné una tasa nominal anual válida (por ejemplo 30)."; return; }
+  if(colocar(yo(), m || yo().pesos, t)){ const c = yo().cau.at(-1); $("#c-estado").innerHTML = `Colocaste <b>${pesos(c.monto)}</b> al <b>${fmt(c.tasa,1)}%</b>. Se resuelve al cierre.`; anotar(`Colocaste ${pesos(c.monto)} en caución al ${fmt(c.tasa,1)}%.`); $("#c-monto").value=""; pintar(); }
+};
+// sin monto: "Comprar" usa todos los pesos y "Vender" vende toda la posición
+})();
+</script>
+<script src="/nav.js"></script>
+<!-- Fiestas: se activa solo del 15/12 al 6/1 y después desaparece -->
+<style>
+.acab .fiestas-nieve{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.acab .fiestas-luces{position:absolute;left:0;right:0;top:0;height:14px;pointer-events:none;z-index:0;display:flex;justify-content:space-around;padding:0 18px}
+.acab .fiestas-luces i{width:6px;height:6px;border-radius:50%;margin-top:4px;opacity:.9;animation:fiestaLuz 2.4s ease-in-out infinite}
+.acab .fiestas-luces i:nth-child(3n+1){background:#74acdf;box-shadow:0 0 6px #74acdf}
+.acab .fiestas-luces i:nth-child(3n+2){background:#fff;box-shadow:0 0 6px #fff;animation-delay:.8s}
+.acab .fiestas-luces i:nth-child(3n){background:#d6a84b;box-shadow:0 0 6px #d6a84b;animation-delay:1.6s}
+.acab-h .t-k .fiestas-msg{color:#d6a84b}
+.acab-h .fiestas-p{position:relative;display:inline-block}
+.acab-h .fiestas-gorro{position:absolute;left:-.18em;top:-.40em;width:.9em;height:auto;transform:rotate(-22deg);transform-origin:50% 90%;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+@keyframes fiestaLuz{0%,100%{opacity:.25}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.acab .fiestas-luces i{animation:none}}
+</style>
+<script>(function(){
+  const h = new Date().toLocaleDateString("sv-SE",{timeZone:"America/Argentina/Buenos_Aires"}), md = h.slice(5);
+  if(!(md >= "12-15" || md <= "01-06")) return;               // fuera de las fiestas no hace nada
+  const cab = document.querySelector(".acab"), k = document.querySelector(".acab-h .t-k"); if(!cab) return;
+  // saludo junto a "Mercado Argy" (no cambia la altura del banner)
+  const msg = md >= "12-15" && md <= "12-26" ? "¡Feliz Navidad! 🎄" : "¡Feliz " + (md >= "12-27" ? +h.slice(0,4)+1 : h.slice(0,4)) + "! 🥂";
+  if(k) k.insertAdjacentHTML("beforeend", ` · <span class="fiestas-msg">${msg}</span>`);
+  // gorrito de Papá Noel sobre la "P" de PANEL (solo hasta el 26/12)
+  const t = document.querySelector(".acab-h .t-m");
+  if(t && md >= "12-15" && md <= "12-26" && /^P/.test(t.textContent))
+    t.innerHTML = `<span class="fiestas-p">P<svg class="fiestas-gorro" viewBox="0 0 64 56" aria-hidden="true">
+      <path d="M8 44 C14 22 30 6 46 8 C54 9 58 16 57 24 C52 18 46 17 42 20 C40 28 44 36 50 42 Z" fill="#d42f2f"/>
+      <path d="M46 8 C54 9 58 16 57 24 C52 18 46 17 42 20 C42 14 43 10 46 8 Z" fill="#a91f22"/>
+      <circle cx="57" cy="26" r="6" fill="#f4f4f4"/>
+      <rect x="4" y="40" width="50" height="11" rx="5.5" fill="#f4f4f4"/></svg></span>` + t.textContent.slice(1);
+  // guirnalda de lucecitas arriba (celeste, blanco y dorado)
+  const n = Math.max(12, Math.min(40, Math.round(innerWidth / 45)));
+  cab.insertAdjacentHTML("afterbegin", `<div class="fiestas-luces">${"<i></i>".repeat(n)}</div>`);
+  // nieve suave, solo dentro del banner
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const c = document.createElement("canvas"); c.className = "fiestas-nieve"; cab.prepend(c);
+  const x = c.getContext("2d"); let W, H, copos = [];
+  const medir = () => { const r = cab.getBoundingClientRect(), d = devicePixelRatio || 1; W = r.width; H = r.height; c.width = W*d; c.height = H*d; x.setTransform(d,0,0,d,0,0);
+    copos = Array.from({length: Math.round(W/22)}, () => ({x: Math.random()*W, y: Math.random()*H, r: .8 + Math.random()*1.8, v: .15 + Math.random()*.35, f: Math.random()*6.28})); };
+  medir(); addEventListener("resize", medir);
+  (function paso(){ x.clearRect(0,0,W,H); x.fillStyle = "rgba(255,255,255,.55)";
+    for(const p of copos){ p.y += p.v; p.f += .01; p.x += Math.sin(p.f)*.2; if(p.y > H+3){ p.y = -3; p.x = Math.random()*W; } x.beginPath(); x.arc(p.x, p.y, p.r, 0, 6.28); x.fill(); }
+    if(!document.hidden) requestAnimationFrame(paso); else setTimeout(paso, 500); })();
+})();</script>
+
+<style>.acab{position:sticky;top:var(--navh,45px);z-index:40;background:radial-gradient(ellipse at 50% 0%,rgba(116,172,223,.22),transparent 65%),var(--bg);box-shadow:0 1px 0 var(--line,rgba(128,128,128,.25))}
+section[id],div[id].bloque,h2[id]{scroll-margin-top:calc(var(--navh,45px) + var(--cabh,140px) + 10px)}</style>
+<script>(function(){ const cab=document.querySelector(".acab"); if(!cab) return; const f=()=>{ const n=document.getElementById("bnav"), r=document.documentElement.style; r.setProperty("--navh",(n?n.offsetHeight:0)+"px"); r.setProperty("--cabh",cab.offsetHeight+"px"); }; f(); setTimeout(f,600); addEventListener("resize",f); addEventListener("load",f); })();</script>
+<script>(function(){
+ // Estado del cierre (mismo criterio que Dólar MEP): último precio informado por BYMA
+ const RAW="https://raw.githubusercontent.com/brandoniagustin/dolar-mep-ccl/";
+ const pill=document.getElementById("cab-pill"), pt=document.getElementById("cab-pilltxt"), tick=document.getElementById("cab-tick");
+ const hoyBA=()=>new Date().toLocaleDateString("sv-SE",{timeZone:"America/Argentina/Buenos_Aires"});
+ const dm=f=>f.slice(8,10)+"/"+f.slice(5,7), dmy=f=>dm(f)+"/"+f.slice(0,4);
+ async function estado(){
+  let h=null, st=null;
+  try{ h=await fetch(RAW+"datos/intradia/hoy.json?v="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null); }catch(e){}
+  try{ st=await fetch("/dolar-mep-ccl/data/status.json?v="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null); }catch(e){}
+  const pts=(h&&Array.isArray(h.puntos))?h.puntos:[];
+  const hora=pts.map(p=>p.hora||"").filter(x=>/^\d{1,2}:\d{2}/.test(x)).sort().pop();
+  if(h&&h.fecha===hoyBA()&&pts.length){
+   const ahora=new Date().toLocaleTimeString("en-GB",{timeZone:"America/Argentina/Buenos_Aires",hour12:false}).slice(0,5);
+   const vivo=ahora>="10:30"&&ahora<="17:25";
+   pill.className="cab-pill"+(vivo?" vivo":""); pt.textContent=vivo?"DEMORA ~20 MIN · BYMA":"CIERRE "+dmy(h.fecha);
+   tick.textContent=dm(h.fecha)+" "+(hora||"");
+  } else {
+   const f=(h&&h.fecha)||(st&&st.ultimaRueda)||"";
+   if(!f){ pt.textContent="SIN DATOS"; return; }
+   pill.className="cab-pill"; pt.textContent="CIERRE "+dmy(f);
+   if(h&&h.fecha===f&&hora) tick.textContent=dm(f)+" "+hora;
+   else if(st&&st.actualizado){ const d=new Date(st.actualizado); tick.textContent=d.toLocaleDateString("es-AR",{timeZone:"America/Argentina/Buenos_Aires",day:"2-digit",month:"2-digit"})+" "+d.toLocaleTimeString("en-GB",{timeZone:"America/Argentina/Buenos_Aires",hour12:false}); }
+  }
+ }
+ estado(); setInterval(estado,120000);
+})();</script>
+<style>/* --- celular --- */
+@media (max-width:700px){
+ main>*,.card,section,.grid2c>*,.grid>*,.kpis>*{min-width:0}
+ .acab-der{max-width:100%;padding:0 10px;box-sizing:border-box;white-space:normal}
+ .graf{overflow-x:auto;-webkit-overflow-scrolling:touch}
+ .graf>svg{min-width:600px}
+ code,.feed{word-break:break-all;white-space:normal}
+ div:has(> table),details:has(> table){overflow-x:auto;-webkit-overflow-scrolling:touch}
+ .stats{flex-wrap:wrap;gap:8px 18px!important}
+}
+.acab--min .acab-h .t-k,.acab--min .acab-h .t-s,.acab--min .acab-bandera,.acab--min .leyenda-autor,.acab--min .acab-der,.acab--min .acab-izq{display:none!important}
+.acab--min .acab-h .t-m{font-size:20px!important}
+.acab--min{padding-top:6px!important;padding-bottom:6px!important}
+</style>
+<script>(function(){ // en el celular, al bajar, el título fijo se achica
+ const a=document.querySelector(".acab"); if(!a) return; let min=false, pend=false;
+ const chk=()=>{ pend=false; const m=innerWidth<=700 && (min ? scrollY>10 : scrollY>80); if(m===min) return;
+  const h0=a.offsetHeight; min=m; a.classList.toggle("acab--min",m); a.style.marginBottom=m?(h0-a.offsetHeight)+"px":"";
+  document.documentElement.style.setProperty("--cabh",a.offsetHeight+"px"); };
+ addEventListener("scroll",()=>{ if(!pend){ pend=true; requestAnimationFrame(chk); } },{passive:true}); addEventListener("resize",chk); chk();
+})();</script>
+</body>
+</html>
