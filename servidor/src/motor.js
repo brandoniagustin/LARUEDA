@@ -172,7 +172,7 @@ export function vista(S, id) {
   const yo = S.jugadores.find(j => j.id === id);
   const v = {
     codigo: S.codigo, publica: S.publica, opciones: S.opciones, fase: S.fase, host: S.host === id, hostNombre: (S.jugadores.find(j => j.id === S.host) || {}).nombre,
-    giro: S.giro, giros: S.opciones.giros, ultimo: S.ultimo, hasta: S.hasta || null, log: S.log.slice(-15),
+    giro: S.giro, giros: S.opciones.giros, ultimo: S.ultimo, hasta: S.hasta || null, ahora: Date.now(), log: S.log.slice(-15),
     jugadores: S.jugadores.map(j => ({nombre: j.nombre, bot: j.bot, conectado: j.conectado, listo: j.listo, yo: j.id === id,
       rend: j.pesos != null ? (valor(S, j) / CAPITAL - 1) * 100 : 0})),
     acc: S.acc.map(a => ({t: a.t, nom: a.nom, px: a.px, juego: a.juego, veces: a.veces, susp: a.susp, ant: a.ant})),
