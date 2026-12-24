@@ -1,0 +1,20 @@
+name = "larueda"
+main = "src/index.js"
+compatibility_date = "2025-10-01"
+workers_dev = true
+
+[vars]
+HISTORIA_URL = "https://mercadocontado.com.ar/LARUEDA/data/historia.json"
+
+[[durable_objects.bindings]]
+name = "SALA"
+class_name = "Sala"
+
+[[durable_objects.bindings]]
+name = "LOBBY"
+class_name = "Lobby"
+
+# En el plan gratuito, los Durable Objects tienen que usar SQLite
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Sala", "Lobby"]
