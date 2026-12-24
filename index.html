@@ -349,6 +349,37 @@ main.jr{grid-template-columns:minmax(0,1fr)}
 .jr-tablero i.on{background:#d6a84b;color:#1a1405;border-color:#d6a84b}
 .jr-tablero i.fin{background:rgba(214,168,75,.2);color:#ffd86b;border-color:#d6a84b;box-shadow:0 0 0 1px #d6a84b inset}
 @media (max-width:760px){ .jr-tablero{display:none} }
+.jr-tabla tr.sorteada td{background:rgba(214,168,75,.13)} .jr-tabla tr.sorteada td:first-child{box-shadow:inset 3px 0 0 #d6a84b}
+.jr-tabla tr.sorteada td:first-child b::after,.jr-fila.sorteada b::after{content:" ◀ en juego";color:#d6a84b;font-size:11px;font-weight:700;letter-spacing:.02em}
+.jr-fila.sorteada{background:rgba(214,168,75,.13);box-shadow:inset 3px 0 0 #d6a84b}
+/* ---------- multijugador: menú online y sala de espera */
+.jr-ini-nom{margin-bottom:14px}
+.jr-red-ops{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.jr-red-op{display:flex;flex-direction:column;gap:9px;padding:14px;margin:0}
+.jr-red-op>b{font-size:16px} .jr-red-op>small{color:var(--mut);font-size:12.5px;line-height:1.4;min-height:34px}
+.jr-red-op .jr-prim{margin-top:auto}
+#r-cod{background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--txt);padding:9px 12px;font-size:20px;font-weight:800;letter-spacing:.3em;text-transform:uppercase;text-align:center}
+.jr-mini{padding:3px 10px;font-size:11.5px;margin-left:8px;text-transform:none;letter-spacing:0}
+.jr-salas .jr-sala{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--row);font-size:14px}
+.jr-salas .jr-sala small{display:block;color:var(--mut);font-size:12px}
+.jr-sala-cab{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.jr-sala-cab .jr-lbl{display:block} .jr-sala-cab small{color:var(--mut);margin-left:10px}
+.jr-cod{font-size:34px;letter-spacing:.25em;color:var(--acc);font-family:ui-monospace,Menlo,monospace}
+.jr-sala-comp{display:flex;gap:8px} .jr-wa{text-decoration:none;display:inline-flex;align-items:center}
+.jr-sala-cols{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:14px 0}
+#s-jug .fila-r,#s-op .fila-r{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--row);font-size:14px}
+#s-jug .yo{color:var(--acc)} #s-jug .off{opacity:.5}
+#s-op .jr-modo button{padding:5px 11px}
+.jr-sala-pie{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-top:12px;border-top:1px solid var(--line)}
+.jr-sala-pie #s-salir{margin-left:auto}
+.jr-listos{display:block;font-size:11.5px;color:var(--mut);margin-top:4px;text-align:center}
+@media (max-width:760px){
+  .jr-red-ops{grid-template-columns:1fr} .jr-red-op>small{min-height:0}
+  .jr-sala-cols{grid-template-columns:1fr;gap:10px} .jr-cod{font-size:28px}
+  .jr-sala-comp{width:100%} .jr-sala-comp .jr-btn{flex:1;justify-content:center;text-align:center}
+  .jr-sala-pie{flex-direction:column;align-items:stretch} .jr-sala-pie #s-salir{margin-left:0} .jr-sala-pie .jr-prim{padding:13px}
+  #s-op .fila-r{flex-direction:column;align-items:flex-start}
+}
 </style>
 </head>
 <body>
@@ -392,8 +423,12 @@ main.jr{grid-template-columns:minmax(0,1fr)}
       </div>
     </div>
     <div class="jr-pasos-nav"><button class="jr-btn" id="p-ant" aria-label="Paso anterior">◂</button><span id="p-dots"></span><button class="jr-btn" id="p-sig" aria-label="Paso siguiente">▸</button></div>
-    <div class="jr-ini">
+    <div class="jr-ini jr-ini-nom">
       <label class="jr-campo"><span>Tu nombre</span><input id="nombre" maxlength="16" placeholder="Jugador" autocomplete="off"></label>
+      <div class="jr-campo"><span>¿Cómo querés jugar?</span>
+        <div class="jr-modo jr-ini-modo" id="tipo"><button data-m="solo" class="on">🤖 Solo contra bots</button><button data-m="red">👥 Con otros jugadores</button></div></div>
+    </div>
+    <div class="jr-ini" id="ini-solo">
       <div class="jr-campo"><span>Tu cartera inicial</span>
         <div class="jr-modo jr-ini-modo" id="modo-ini"><button data-m="azar" class="on">🎲 Al azar</button><button data-m="propia">🛠️ La armo yo</button></div></div>
       <div class="jr-campo"><span>Eventos</span>
@@ -401,10 +436,34 @@ main.jr{grid-template-columns:minmax(0,1fr)}
       <label class="jr-campo"><span>Duración de cada tanda</span><select id="dur"><option value="45">45 segundos</option><option value="60" selected>1 minuto</option><option value="90">1 minuto y medio</option><option value="120">2 minutos</option></select></label>
       <button class="jr-btn jr-prim" id="b-jugar">🎲 Jugar contra 3 bots</button>
     </div>
-    <p class="jr-nota" id="ini-estado">Prototipo para probar las reglas: por ahora jugás contra bots en tu navegador. El multijugador en vivo viene después.</p>
+    <div class="jr-red" id="ini-red" hidden>
+      <div class="jr-red-ops">
+        <div class="card jr-red-op"><b>➕ Crear una sala</b><small>Elegís las reglas y compartís el código o el link.</small>
+          <div class="jr-modo jr-ini-modo" id="r-vis"><button data-m="priv" class="on">🔒 Privada</button><button data-m="pub">🌐 Pública</button></div>
+          <button class="jr-btn jr-prim" id="r-crear">Crear sala</button></div>
+        <div class="card jr-red-op"><b>🔑 Entrar con código</b><small>Te lo pasa el que creó la sala.</small>
+          <input id="r-cod" maxlength="5" placeholder="ABCDE" autocomplete="off" autocapitalize="characters" aria-label="Código de sala">
+          <button class="jr-btn jr-prim" id="r-entrar">Entrar</button></div>
+        <div class="card jr-red-op"><b>⚡ Partida rápida</b><small>Te mete en una sala pública que esté esperando, o arma una nueva.</small>
+          <button class="jr-btn jr-prim" id="r-rapida">Jugar ya</button></div>
+      </div>
+      <div class="jr-subt" style="margin-top:14px">🌐 Salas públicas esperando jugadores <button class="jr-btn jr-mini" id="r-act">↻ Actualizar</button></div>
+      <div id="r-salas" class="jr-salas"><div class="vacio">Buscando salas…</div></div>
+    </div>
+    <p class="jr-nota" id="ini-estado">Prototipo para probar las reglas. Jugá solo contra bots o armá una sala con amigos.</p>
   </section>
 
   <!-- partida -->
+  <section class="card jr-ancho" id="v-sala" hidden>
+    <div class="jr-sala-cab"><div><span class="jr-lbl">Sala</span><b class="jr-cod" id="s-cod">—</b><small id="s-vis"></small></div>
+      <div class="jr-sala-comp"><button class="jr-btn" id="s-copiar">🔗 Copiar link</button><a class="jr-btn jr-wa" id="s-wa" target="_blank" rel="noopener">💬 WhatsApp</a></div></div>
+    <div class="jr-sala-cols">
+      <div><div class="jr-subt">👥 Jugadores <small id="s-n"></small></div><div id="s-jug"></div></div>
+      <div><div class="jr-subt">⚙️ Reglas</div><div id="s-op"></div></div>
+    </div>
+    <div class="jr-sala-pie"><button class="jr-btn jr-prim" id="s-empezar">▶ Empezar la partida</button><span class="jr-nota" id="s-estado"></span><button class="jr-btn" id="s-salir">Salir de la sala</button></div>
+  </section>
+
   <section class="jr-ancho jr-juego" id="v-juego" data-tab="mercado" hidden>
     <div class="card jr-escena">
       <div class="jr-piz"><div class="jr-piz-lbl">Acción sorteada</div><div class="jr-flaps" id="pizarra"></div><div class="jr-piz-nom" id="piz-nom">&nbsp;</div><div class="jr-tablero" id="tablero"></div></div>
@@ -599,8 +658,10 @@ async function girar(){
   resolverCauciones();
   G.acc.forEach(x => x.susp = false); msg("");
   const ia = azar(G.acc.length), a = G.acc[ia], evento = EVENTOS && G.giro>0 && (G.eventos||0) < MAX_EVENTOS && G.ultEv !== G.giro && Math.random() < P_EVENTO, v = PCTS[azar(PCTS.length)];
+  G.sorteada = null; marcarSorteada();
   $("#g-evento").innerHTML = "🔤 Sorteando la acción…";
   await sortearPizarra(a.t, a.nom);
+  G.sorteada = a.t; marcarSorteada();
   $("#g-evento").innerHTML = `🎯 <b>${a.nom}</b>…`;
   await correrDisplay(evento ? null : v);
   G.giro++; G.ultima = a.t; a.veces++;
@@ -717,20 +778,20 @@ function jugarBot(j){
 // ---------- pantalla
 function pintar(){
   const y = yo(), v = valor(y);
-  $("#g-giro").textContent = `${G.giro} / ${N_GIROS}`;
+  $("#g-giro").textContent = `${G.giro} / ${G.giros||N_GIROS}`;
   $("#g-pat").textContent = pesos(v);
   $("#g-rend").innerHTML = `<span class="${cls(v-CAPITAL)}">${pct((v/CAPITAL-1)*100)}</span>`;
   $("#g-pesos").textContent = pesos(y.pesos);
   $("#g-tabla").innerHTML = G.acc.map(a => {
     const q = y.pos[a.t]||0, res = resultado(y, a), inv = invertido(y, a), toc = inv>0 || q>0;
-    return `<tr class="${G.ultima===a.t?"nueva":""}${a.susp?" susp":""}"><td><b>${a.t}</b><small>${a.nom}${a.veces?` · salió ${a.veces}×`:""}${a.susp?' · <span class="jr-tag-s">⛔ suspendida</span>':""}</small></td><td>${px2(a.px)}</td>
+    return `<tr data-t="${a.t}" class="${G.ultima===a.t?"nueva":""}${a.susp?" susp":""}${G.sorteada===a.t?" sorteada":""}"><td><b>${a.t}</b><small>${a.nom}${a.veces?` · salió ${a.veces}×`:""}${a.susp?' · <span class="jr-tag-s">⛔ suspendida</span>':""}</small></td><td>${px2(a.px)}</td>
       <td class="${cls(a.juego)}">${a.veces ? pct(a.juego) : "—"}</td><td>${q ? fmt(q,0)+`<small class="r jr-prom">prom. ${px2((y.costo[a.t]||0)/q)}</small>` : "—"}</td><td>${q ? pesos(q*a.px) : "—"}</td>
       <td>${toc ? `<b class="${cls(res)}">${res>=0?"+":""}${pesos(res)}</b><small class="r ${cls(res)}">${inv?pct(res/inv*100):""}</small>` : "—"}</td>
       <td><span class="jr-op"><input data-t="${a.t}" inputmode="numeric" placeholder="${MODO==="vn"?"cant. VN":"$ monto"}"><button class="jr-btn c" data-op="c" data-t="${a.t}" ${a.susp?"disabled":""}>Comprar</button><button class="jr-btn v" data-op="v" data-t="${a.t}" ${q&&!a.susp?"":"disabled"}>Vender</button></span></td></tr>`;
   }).join("");
   $("#g-lista").innerHTML = G.acc.map(a => {
     const q = y.pos[a.t]||0;
-    return `<button class="jr-fila${G.ultima===a.t?" nueva":""}${a.susp?" susp":""}" data-t="${a.t}"><span><b>${a.t}</b><small>${q ? `Tenés ${fmt(q,0)} · ${pesos(q*a.px)}` : a.nom}${a.susp?" · ⛔ suspendida":""}</small></span>
+    return `<button class="jr-fila${G.ultima===a.t?" nueva":""}${a.susp?" susp":""}${G.sorteada===a.t?" sorteada":""}" data-t="${a.t}"><span><b>${a.t}</b><small>${q ? `Tenés ${fmt(q,0)} · ${pesos(q*a.px)}` : a.nom}${a.susp?" · ⛔ suspendida":""}</small></span>
       <span class="der">${px2(a.px)}<small class="${cls(a.juego)}">${a.veces ? pct(a.juego) : "sin cambios"}</small></span></button>`;
   }).join("");
   $("#m-pat").textContent = pesos(v); $("#m-rend").innerHTML = ` <span class="${cls(v-CAPITAL)}">${pct((v/CAPITAL-1)*100)}</span>`; $("#m-pesos").textContent = pesos(y.pesos);
@@ -778,6 +839,7 @@ function revisar(t, compra, n, modo){
 }
 function operar(t, compra, n, modo){
   const r = revisar(t, compra, n, modo); if(!r.ok) return r;
+  if(G.online){ enviar({op:"operar", t, compra, q:r.q}); return {ok:true, txt:"⏳ Enviando la orden…"}; }
   const a = acc(t), hecho = compra ? comprar(yo(), a, r.q) : vender(yo(), a, r.q);
   anotar(`${compra?"Compraste":"Vendiste"} <b>${fmt(hecho,0)} ${a.t}</b> a ${px2(a.px)} (${pesos(hecho*a.px)}).`);
   return {ok:true, txt:`✓ ${compra?"Compraste":"Vendiste"} ${fmt(hecho,0)} ${a.t} a ${px2(a.px)}.`};
@@ -805,12 +867,17 @@ function pintarHoja(){
   tot.textContent = `${fmt(r.q,0)} VN × ${px2(a.px)} = ${pesos(r.q*a.px)} · te quedan ${pesos(resto)} en pesos`; tot.className = "jr-nota jr-hoja-tot";
 }
 
+// la acción sorteada queda resaltada en la tabla (PC) y en la lista (celular) hasta el próximo giro
+function marcarSorteada(){
+  document.querySelectorAll("#g-tabla tr[data-t], #g-lista .jr-fila").forEach(x => x.classList.toggle("sorteada", !!G.sorteada && x.dataset.t===G.sorteada));
+}
+
 function msg(t, ok){ const m = $("#op-msg"); if(!m) return; m.innerHTML = t; m.classList.toggle("ok", !!ok); }
 
 // ---------- eventos
 $("#b-jugar").onclick = nuevaPartida;
-$("#b-otra").onclick = () => { $("#v-fin").hidden = true; $("#v-inicio").hidden = false; };
-$("#b-listo").onclick = () => G && G.fase==="previa" ? arrancar() : finTanda();
+$("#b-otra").onclick = () => { const red = G && G.online; salirRed(); $("#v-fin").hidden = true; $("#v-inicio").hidden = false; if(red){ estadoIni("Armá otra sala o entrá a una pública."); listarSalas(); } };
+$("#b-listo").onclick = () => { if(G && G.online){ enviar({op:"listo"}); $("#b-listo").disabled = true; return; } G && G.fase==="previa" ? arrancar() : finTanda(); };
 $("#modo-ev").addEventListener("click", e => { const b = e.target.closest("button"); if(!b) return; EVENTOS = b.dataset.m==="si";
   document.querySelectorAll("#modo-ev button").forEach(x=>x.classList.toggle("on", x===b)); });
 $("#modo-ini").addEventListener("click", e => { const b = e.target.closest("button"); if(!b) return; INICIO = b.dataset.m;
@@ -857,6 +924,186 @@ $("#b-cau").onclick = () => {
   if(!(t>0 && t<300)) { $("#c-estado").textContent = "Poné una tasa nominal anual válida (por ejemplo 30)."; return; }
   if(colocar(yo(), m || yo().pesos, t)){ const c = yo().cau.at(-1); $("#c-estado").innerHTML = `⏳ Colocaste <b>${pesos(c.monto)}</b> al <b>${fmt(c.tasa,1)}%</b>. Se resuelve en el próximo giro.`; anotar(`Colocaste ${pesos(c.monto)} en caución al ${fmt(c.tasa,1)}%.`); $("#c-monto").value=""; pintar(); }
 };
+
+// ================= multijugador en vivo (servidor de Cloudflare) =================
+const SRV = "https://larueda.brandoniagustin-419.workers.dev";
+const guardado = (k, v) => { try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k, v); }catch(e){ return null; } };
+const MI_ID = guardado("larueda_id") || (() => { const id = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2)+Date.now()); guardado("larueda_id", id); return id; })();
+let WS = null, SALA = null, V = null, SALIO = false, REINT = 0, ANIM = false, PEND = null, SKEW = 0, PING = null, TIMER_SALAS = null;
+const nombreJ = () => ($("#nombre").value || "Jugador").trim().slice(0,16);
+const linkSala = c => "https://mercadocontado.com.ar/LARUEDA/?sala=" + c;
+function estadoIni(t){ $("#ini-estado").innerHTML = t; }
+function enviar(o){ if(WS && WS.readyState===1) WS.send(JSON.stringify(o)); else msg("Se cortó la conexión. Reconectando…"); }
+
+function conectar(codigo){
+  codigo = String(codigo||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+  if(codigo.length !== 5) return estadoIni("El código tiene 5 letras o números.");
+  guardado("larueda_nombre", nombreJ());
+  if(WS){ SALIO = true; try{ WS.close(); }catch(e){} }
+  SALA = codigo; SALIO = false; G = null; V = null; PEND = null; ANIM = false;
+  estadoIni("Conectando con la sala <b>"+codigo+"</b>…");
+  const ws = new WebSocket(SRV.replace(/^http/,"ws") + `/ws/${codigo}?id=${encodeURIComponent(MI_ID)}&nombre=${encodeURIComponent(nombreJ())}`);
+  WS = ws;
+  ws.onopen = () => { REINT = 0; clearInterval(PING); PING = setInterval(()=>enviar({op:"ping"}), 50000); };
+  ws.onmessage = e => { let m; try{ m = JSON.parse(e.data); }catch(x){ return; }
+    if(m.tipo==="estado") recibir(m.v);
+    else if(m.tipo==="msg"){ if(G && G.online && !$("#v-juego").hidden) msg(m.texto, m.ok); else $("#s-estado").textContent = m.texto; }
+    else if(m.tipo==="error"){ SALIO = true; volverMenu(); estadoIni("⚠️ " + m.texto); } };
+  ws.onclose = () => { if(ws !== WS) return; clearInterval(PING);
+    if(SALIO || (V && (V.fase==="fin" || V.fase==="cerrada"))) return;
+    if(REINT++ < 8){ msg("Se cortó la conexión. Reconectando…"); $("#s-estado").textContent = "Reconectando…"; setTimeout(()=>{ if(!SALIO && ws===WS) reconectar(); }, 1500*REINT); }
+    else { volverMenu(); estadoIni("⚠️ Se perdió la conexión con la sala. Probá entrar de nuevo con el código <b>"+SALA+"</b>."); } };
+}
+function reconectar(){ const c = SALA, g = G, v = V; conectar(c); G = g; V = v; }   // mantiene lo que se ve mientras vuelve
+function salirRed(){ SALIO = true; clearInterval(PING); if(WS){ try{ WS.close(); }catch(e){} } WS = null; SALA = null;
+  try{ if(location.search.includes("sala=")) history.replaceState(null, "", location.pathname); }catch(e){} }
+function volverMenu(){ clearInterval(reloj); cerrarHoja(); ["#v-sala","#v-juego","#v-fin"].forEach(x=>$(x).hidden = true); $("#v-inicio").hidden = false; document.body.classList.remove("jr-jugando"); G = null; }
+
+// llega una foto de la sala: espera, previa, sorteo (animación), tanda, entre giros, fin
+function recibir(v){
+  if(v.ahora) SKEW = v.ahora - Date.now();
+  if(ANIM){ PEND = v; return; }
+  V = v;
+  if(v.fase==="espera") return pintarSala(v);
+  if(v.fase==="cerrada"){ if(!G || G.fase!=="fin"){ volverMenu(); estadoIni("La sala se cerró."); } return; }
+  const nueva = !G || !G.online || G.codigo !== v.codigo;
+  if(nueva){ G = {online:true, codigo:v.codigo, animado:0, sorteada:null, ultima:null}; }
+  if(v.fase==="sorteo" && v.ultimo && v.giro > G.animado){
+    G.animado = v.giro;
+    if(nueva) cargar(v, true);
+    return animar(v);
+  }
+  cargar(v, nueva);
+}
+function cargar(v, nueva){
+  G.acc = v.acc.map(a=>({...a})); G.giro = v.giro; G.giros = v.giros; G.fase = v.fase; G.log = v.log || [];
+  const y = Object.assign({nombre:nombreJ(), pesos:CAPITAL, pos:{}, costo:{}, inv:{}, real:{}}, v.yo || {}, {cau:[]});
+  G.jug = [y, ...v.jugadores.filter(j=>!j.yo).map(j=>({nombre:j.nombre + (j.conectado||j.bot ? "" : " 📴"), bot:j.bot, pesos:CAPITAL*(1+(j.rend||0)/100), pos:{}, costo:{}, inv:{}, real:{}, cau:[]}))];
+  if(v.fase==="fin") return finalRed(v);
+  if(nueva || $("#v-juego").hidden){
+    $("#v-inicio").hidden = true; $("#v-sala").hidden = true; $("#v-fin").hidden = true; $("#v-juego").hidden = false;
+    document.body.classList.add("jr-jugando"); window.scrollTo({top:0});
+    $("#v-juego").dataset.tab = "mercado"; document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on", x.dataset.t==="mercado"));
+    dibujarRuedas(); msg("");
+    if(v.ultimo && v.giro){ pintarPizarra(v.ultimo.t); $("#piz-nom").textContent = v.ultimo.nom; G.sorteada = v.ultimo.t; textoGiro(v.ultimo); }
+  }
+  G.ultima = v.fase==="tanda" && v.ultimo ? v.ultimo.t : null;
+  pintar(); relojRed(v); botonListo(v);
+  if(v.fase==="previa") $("#g-evento").innerHTML = "👀 <b>Mirá tu cartera</b><br><small>" + (v.opciones.inicio==="propia" ? "Armala comprando al precio de cierre del día anterior." : "Podés comprar y vender al precio de cierre del día anterior.") + " Cuando todos estén listos arranca la rueda; si no, arranca sola.</small>";
+}
+async function animar(v){
+  ANIM = true; cerrarHoja(); clearInterval(reloj); $("#g-reloj").textContent = "—"; $("#b-listo").disabled = true; msg("");
+  G.sorteada = null; marcarSorteada(); $("#g-evento").innerHTML = "🔤 Sorteando la acción…";
+  const u = v.ultimo;
+  try{ await sortearPizarra(u.t, u.nom); G.sorteada = u.t; marcarSorteada(); $("#g-evento").innerHTML = `🎯 <b>${u.nom}</b>…`; await correrDisplay(u.tipo==="pct" ? u.pct : null); }catch(e){}
+  textoGiro(u); ANIM = false;
+  const p = PEND || v; PEND = null; V = p; cargar(p, false);
+}
+function textoGiro(u){
+  const q = u.quien && u.quien.length ? u.quien.join(", ") : "";
+  if(u.tipo==="div") $("#g-evento").innerHTML = `💰 <b class="up">${u.nom} paga ${u.pct}% de dividendos</b><br><small>${q ? "Cobran: "+q+". " : "Nadie la tiene. "}La acción ajusta ${u.pct}%.</small>`;
+  else if(u.tipo==="susp") $("#g-evento").innerHTML = `⛔ <b class="down">${u.nom}: cotización suspendida</b><br><small>No se puede comprar ni vender en esta tanda.</small>`;
+  else $("#g-evento").innerHTML = `🎲 <b class="${cls(u.pct)}">${u.nom} ${u.pct>0?"+":""}${u.pct}%</b><br><small>${q ? "Le pega a: "+q : "Nadie la tiene"}</small>`;
+}
+function relojRed(v){
+  clearInterval(reloj); const el = $("#g-reloj");
+  if(!v.hasta || !(v.fase==="tanda" || v.fase==="previa")){ el.textContent = "—"; el.classList.remove("urge"); return; }
+  const tic = () => { const s = Math.max(0, Math.round((v.hasta - (Date.now()+SKEW))/1000)); el.textContent = `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`; el.classList.toggle("urge", s<=10); };
+  tic(); reloj = setInterval(tic, 500);
+}
+function botonListo(v){
+  const b = $("#b-listo"), hum = v.jugadores.filter(j=>!j.bot && j.conectado), ok = hum.filter(j=>j.listo).length, yoL = v.yo && v.yo.listo;
+  const abierta = v.fase==="tanda" || v.fase==="previa";
+  b.disabled = !abierta || yoL;
+  b.innerHTML = !abierta ? "Esperando el próximo giro…" : yoL ? `✓ Listo · esperando a los demás` : (v.fase==="previa" ? "🔔 Estoy listo para arrancar" : "Listo, siguiente giro ▸");
+  if(abierta && hum.length > 1) b.innerHTML += `<small class="jr-listos">${ok} de ${hum.length} listos</small>`;
+}
+function finalRed(v){
+  clearInterval(reloj); cerrarHoja(); G.fase = "fin"; const F = v.final, y = G.jug[0];
+  const prom = F.movs.reduce((s,a)=>s+a.mov,0)/F.movs.length;
+  $("#f-dia").innerHTML = `La rueda que jugaron fue el<b class="dia">${fechaLarga(F.dia)}</b>Ese día las ${F.movs.length} acciones de la partida se movieron en promedio <b class="${cls(prom)}">${pct(prom)}</b>`;
+  const mio = (v.jugadores.find(j=>j.yo)||{}).nombre;
+  $("#f-rank").innerHTML = F.ranking.map((x,i)=>`<div class="fila-r ${x.nombre===mio?"yo":""}"><span>${["🥇","🥈","🥉"][i]||(i+1)+"."}</span><span><b>${x.nombre}</b>${x.divs?`<small>Dividendos: +${pesos(x.divs)}</small>`:""}</span><span>${pesos(x.valor)}</span><b class="${cls(x.valor-CAPITAL)}">${pct((x.valor/CAPITAL-1)*100)}</b></div>`).join("");
+  $("#f-cart").innerHTML = G.acc.filter(a=>(y.pos[a.t]||0)>0).map(a => { const q = y.pos[a.t], pm = (y.costo[a.t]||0)/q, r = q*(a.cie-pm);
+    return `<tr><td><b>${a.t}</b><small>${a.nom}</small></td><td>${fmt(q,0)}</td><td>${px2(pm)}</td><td>${px2(a.px)}</td><td><b>${px2(a.cie)}</b></td><td><b class="${cls(r)}">${r>=0?"+":""}${pesos(r)}</b></td></tr>`; }).join("")
+    || `<tr><td colspan="6" class="vacio">Terminaste sin acciones: todo en pesos.</td></tr>`;
+  $("#f-movs").innerHTML = F.movs.map(a=>`<span>${a.t} <b class="${cls(a.mov)}">${pct(a.mov)}</b></span>`).join("");
+  $("#v-juego").hidden = true; $("#v-sala").hidden = true; $("#v-inicio").hidden = true; $("#v-fin").hidden = false; document.body.classList.remove("jr-jugando"); window.scrollTo({top:0, behavior:"smooth"});
+  SALIO = true; setTimeout(()=>{ if(WS){ try{ WS.close(); }catch(e){} } }, 1000);
+}
+
+// ---------- sala de espera
+const OPC = [
+  ["eventos", "Eventos", [[true,"📣 Con eventos"],[false,"Sin eventos"]]],
+  ["inicio", "Cartera inicial", [["azar","🎲 Al azar"],["propia","🛠️ La arma cada uno"]]],
+  ["tanda", "Duración de cada tanda", [[45,"45 s"],[60,"1 min"],[90,"1½ min"],[120,"2 min"]]],
+  ["giros", "Cantidad de giros", [[8,"8"],[12,"12"],[16,"16"]]],
+  ["bots", "Bots", [[false,"Sin bots"],[true,"🤖 Con 3 bots"]]],
+];
+function pintarSala(v){
+  $("#v-inicio").hidden = true; $("#v-juego").hidden = true; $("#v-fin").hidden = true; $("#v-sala").hidden = false; document.body.classList.remove("jr-jugando");
+  try{ if(!location.search.includes("sala="+v.codigo)) history.replaceState(null, "", "?sala=" + v.codigo); }catch(e){}
+  $("#s-cod").textContent = v.codigo; $("#s-vis").textContent = v.publica ? "🌐 Pública" : "🔒 Privada";
+  $("#s-wa").href = "https://wa.me/?text=" + encodeURIComponent(`¿Jugamos a La Rueda de Mercado Contado? Entrá a mi sala con el código ${v.codigo}: ${linkSala(v.codigo)}`);
+  const hum = v.jugadores.filter(j=>!j.bot);
+  $("#s-n").textContent = `(${hum.length} de 20)`;
+  $("#s-jug").innerHTML = hum.map(j=>`<div class="fila-r ${j.yo?"yo":""} ${j.conectado?"":"off"}"><span>${j.nombre===v.hostNombre?"👑 ":""}${j.nombre}${j.yo?" (vos)":""}</span><small>${j.nombre===v.hostNombre?"anfitrión":""}</small></div>`).join("");
+  $("#s-op").innerHTML = OPC.map(([k, lbl, ops]) => `<div class="fila-r"><span>${lbl}</span>` + (v.host
+      ? `<span class="jr-modo" data-k="${k}">${ops.map(([val,txt])=>`<button data-v='${JSON.stringify(val)}' class="${v.opciones[k]===val?"on":""}">${txt}</button>`).join("")}</span>`
+      : `<b>${(ops.find(o=>o[0]===v.opciones[k])||[,"—"])[1]}</b>`) + `</div>`).join("");
+  $("#s-empezar").hidden = !v.host;
+  $("#s-estado").textContent = v.host ? (hum.length < 2 && !v.opciones.bots ? "Compartí el código o el link. Podés arrancar cuando quieras." : "Cuando estén todos, tocá Empezar.") : `Esperando que ${v.hostNombre||"el anfitrión"} arranque la partida…`;
+}
+$("#s-op").addEventListener("click", e => { const b = e.target.closest("button[data-v]"); if(!b || !V || !V.host) return;
+  enviar({op:"opciones", opciones:{[b.parentElement.dataset.k]: JSON.parse(b.dataset.v)}}); });
+$("#s-empezar").onclick = () => { $("#s-estado").textContent = "Sorteando la rueda…"; enviar({op:"empezar"}); };
+$("#s-salir").onclick = () => { salirRed(); volverMenu(); estadoIni("Saliste de la sala."); listarSalas(); };
+$("#s-copiar").onclick = async () => { const l = linkSala(SALA); try{ await navigator.clipboard.writeText(l); $("#s-estado").textContent = "✓ Link copiado. Pasalo por donde quieras."; }catch(e){ $("#s-estado").textContent = l; } };
+
+// ---------- menú online
+async function listarSalas(){
+  if($("#ini-red").hidden || $("#v-inicio").hidden || document.hidden) return;
+  const j = await fetch(SRV + "/salas").then(r=>r.json()).catch(()=>null);
+  if(!j){ $("#r-salas").innerHTML = `<div class="vacio">No se pudo conectar con el servidor del juego.</div>`; return; }
+  const tanda = s => ({45:"45 s",60:"1 min",90:"1½ min",120:"2 min"})[s.opciones.tanda] || "";
+  $("#r-salas").innerHTML = j.salas.length ? j.salas.map(s=>`<div class="jr-sala"><span><b>Sala de ${s.host}</b><small>${s.jugadores} ${s.jugadores===1?"jugador":"jugadores"} · ${s.opciones.giros} giros · tandas de ${tanda(s)}${s.opciones.bots?" · con bots":""}${s.opciones.eventos?"":" · sin eventos"}</small></span><button class="jr-btn" data-c="${s.codigo}">Entrar</button></div>`).join("")
+    : `<div class="vacio">No hay salas públicas esperando ahora. Creá una o probá la partida rápida.</div>`;
+  if(j.jugando) $("#r-salas").innerHTML += `<div class="vacio">🎲 ${j.jugando} ${j.jugando===1?"partida":"partidas"} en juego en este momento.</div>`;
+}
+$("#r-salas").addEventListener("click", e => { const b = e.target.closest("button[data-c]"); if(b) conectar(b.dataset.c); });
+$("#r-act").onclick = listarSalas;
+$("#r-vis").addEventListener("click", e => { const b = e.target.closest("button"); if(!b) return; document.querySelectorAll("#r-vis button").forEach(x=>x.classList.toggle("on", x===b)); });
+$("#r-crear").onclick = async () => {
+  const b = $("#r-crear"); b.disabled = true; estadoIni("Creando la sala…");
+  const pub = $("#r-vis .on").dataset.m === "pub";
+  const j = await fetch(SRV + "/sala", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({publica:pub, opciones:{eventos:EVENTOS, inicio:INICIO, tanda:+$("#dur").value||60}})}).then(r=>r.json()).catch(()=>null);
+  b.disabled = false;
+  if(!j || !j.codigo) return estadoIni("⚠️ No se pudo crear la sala. Probá de nuevo en un rato.");
+  conectar(j.codigo);
+};
+$("#r-entrar").onclick = () => conectar($("#r-cod").value);
+$("#r-cod").addEventListener("input", e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,""); });
+$("#r-cod").addEventListener("keydown", e => { if(e.key==="Enter") conectar(e.target.value); });
+$("#r-rapida").onclick = async () => {
+  estadoIni("Buscando una sala…");
+  const j = await fetch(SRV + "/rapida").then(r=>r.json()).catch(()=>null);
+  if(!j || !j.codigo) return estadoIni("⚠️ No se pudo conectar con el servidor del juego.");
+  conectar(j.codigo);
+};
+function tipoJuego(m){
+  document.querySelectorAll("#tipo button").forEach(x=>x.classList.toggle("on", x.dataset.m===m));
+  $("#ini-solo").hidden = m!=="solo"; $("#ini-red").hidden = m!=="red";
+  clearInterval(TIMER_SALAS);
+  if(m==="red"){ listarSalas(); TIMER_SALAS = setInterval(listarSalas, 15000); estadoIni("Jugá en vivo con amigos o con quien esté conectado. Cada uno juega desde su celu o su compu."); }
+  else estadoIni("Prototipo para probar las reglas. Jugá solo contra bots o armá una sala con amigos.");
+}
+$("#tipo").addEventListener("click", e => { const b = e.target.closest("button"); if(b) tipoJuego(b.dataset.m); });
+// arranque: nombre guardado y link de invitación (?sala=CODIGO)
+(() => { const n = guardado("larueda_nombre"); if(n) $("#nombre").value = n;
+  const c = (new URLSearchParams(location.search).get("sala") || "").toUpperCase();
+  if(/^[A-Z0-9]{5}$/.test(c)){ tipoJuego("red"); $("#r-cod").value = c;
+    if(n) conectar(c); else { estadoIni(`👋 Te invitaron a la sala <b>${c}</b>. Poné tu nombre y tocá <b>Entrar</b>.`); $("#nombre").focus(); } }
+})();
 })();
 
 </script>
