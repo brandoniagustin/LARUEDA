@@ -169,7 +169,6 @@
 main.jr [hidden]{display:none!important}
 main.jr{grid-template-columns:minmax(0,1fr)}
 .jr-ancho{grid-column:1/-1}
-.jr-reglas{margin:0;padding-left:20px;color:var(--mut);font-size:14px;line-height:1.7} .jr-reglas b{color:var(--txt)}
 .jr-ini{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:flex-end}
 .jr-campo{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--mut);letter-spacing:.06em;text-transform:uppercase}
 .jr-campo input,.jr-campo select{background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--txt);padding:9px 12px;font-size:15px;min-width:180px;text-transform:none;letter-spacing:0}
@@ -177,40 +176,86 @@ main.jr{grid-template-columns:minmax(0,1fr)}
 .jr-btn:hover{border-color:var(--acc)} .jr-btn:disabled{opacity:.45;cursor:default}
 .jr-prim{background:var(--acc);border-color:var(--acc);color:#1a1405}
 .jr-nota{font-size:12px;color:var(--mut);margin:0}
-.jr-barra{display:flex;flex-wrap:wrap;gap:10px 26px;align-items:center;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
-.jr-barra>div{display:flex;flex-direction:column} .jr-barra b{font-size:18px} .jr-barra #b-listo{margin-left:auto}
 .jr-lbl{font-size:11px;color:var(--mut);letter-spacing:.06em;text-transform:uppercase}
-#g-reloj.urge{color:var(--down)}
-.jr-grid{display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);gap:18px}
-.jr-col{display:flex;flex-direction:column;gap:12px;min-width:0}
-.jr-rue{position:relative;width:100%;max-width:300px;margin:0 auto}
-.jr-rue svg{width:100%;height:auto;display:block}
-.jr-rue svg #rueda{transition:transform 3.2s cubic-bezier(.17,.67,.2,1)}
-.jr-flecha{position:absolute;top:-6px;left:50%;transform:translateX(-50%);color:var(--acc);font-size:22px;text-shadow:0 2px 4px rgba(0,0,0,.5)}
-.jr-evento{text-align:center;font-size:15px;padding:10px;border-radius:10px;background:rgba(214,168,75,.08);border:1px solid rgba(214,168,75,.25);min-height:44px}
-.jr-evento b{font-size:20px}
 .jr-subt{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:2px 0}
-.jr-cau{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.up{color:var(--up)} .down,.dn{color:var(--down)}
+
+/* instrucciones paso a paso */
+.jr-pasos{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.jr-paso{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--panel2)}
+.jr-paso svg{width:100%;max-width:240px;height:auto;margin:0 auto;display:block}
+.jr-paso b{font-size:15px;color:var(--txt)} .jr-paso p{margin:4px 0 0;font-size:13.5px;line-height:1.55;color:var(--mut)} .jr-paso p b{font-size:inherit}
+.jr-pasos-nav{display:none}
+.i-card{fill:var(--bg);stroke:var(--line)} .i-card2{fill:var(--panel2);stroke:var(--line)}
+.i-acc{fill:var(--acc)} .i-mut{fill:var(--mut)} .i-up{fill:var(--up)} .i-cel{fill:#2b4c7e} .i-cel2{fill:#1f3a5f}
+.i-upbg{fill:rgba(47,191,113,.16);stroke:rgba(47,191,113,.5)} .i-dnbg{fill:rgba(240,97,109,.16);stroke:rgba(240,97,109,.5)} .i-accbg{fill:rgba(214,168,75,.16);stroke:rgba(214,168,75,.5)}
+.i-big{fill:var(--acc);font:800 54px sans-serif} .i-tag{fill:#1a1405;font:800 11px sans-serif;letter-spacing:.06em}
+.i-txt{fill:var(--txt);font:600 12px sans-serif} .i-txt2{fill:var(--txt);font:800 15px sans-serif}
+.i-tic{fill:#e6edf3;font:800 11px sans-serif} .i-num{fill:var(--up);font:800 26px ui-monospace,monospace}
+.i-ev{fill:var(--acc);font:800 18px sans-serif} .i-upt{fill:var(--up);font:800 12px sans-serif} .i-dnt{fill:var(--down);font:800 12px sans-serif}
+
+/* partida: franja de la rueda */
+.jr-juego{display:flex;flex-direction:column;gap:14px}
+.jr-escena{display:grid!important;grid-template-columns:minmax(260px,380px) minmax(0,1fr) minmax(220px,260px);gap:18px;align-items:center}
+.jr-rue{position:relative;width:100%;max-width:380px;margin:0 auto}
+.jr-rue svg{width:100%;height:auto;display:block}
+.jr-rue svg .rueda{transition:transform 2.6s cubic-bezier(.17,.67,.2,1)}
+.jr-flecha{position:absolute;top:-8px;left:50%;transform:translateX(-50%);color:var(--acc);font-size:30px;text-shadow:0 2px 4px rgba(0,0,0,.5)}
+.jr-centro{display:flex;flex-direction:column;align-items:center;gap:12px;min-width:0}
+.jr-chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.jr-chips span{padding:5px 12px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);font-size:13px;color:var(--mut)} .jr-chips b{color:var(--txt)}
+#g-reloj.urge{color:var(--down)}
+.jr-num{min-width:200px;padding:18px 16px;border-radius:14px;text-align:center;font:800 44px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--panel2);border:1px solid var(--line);color:var(--mut);transition:background .07s,color .07s}
+.jr-num.up{background:rgba(47,191,113,.16);color:var(--up);border-color:rgba(47,191,113,.45)}
+.jr-num.dn{background:rgba(240,97,109,.16);color:var(--down);border-color:rgba(240,97,109,.45)}
+.jr-num.ev{background:rgba(214,168,75,.18);color:var(--acc);border-color:rgba(214,168,75,.5);font-size:26px}
+.jr-num.fin{animation:jrLatido .5s ease-out 2}
+@keyframes jrLatido{50%{transform:scale(1.08)}}
+.jr-evento{text-align:center;font-size:15px;padding:10px 14px;border-radius:10px;background:rgba(214,168,75,.08);border:1px solid rgba(214,168,75,.25);min-height:44px;width:100%;max-width:460px;box-sizing:border-box}
+.jr-evento b{font-size:20px}
+.jr-barra{display:flex;flex-direction:column;gap:12px}
+.jr-barra>div{display:flex;flex-direction:column} .jr-barra b{font-size:20px}
+
+/* partida: mercado y columna lateral */
+.jr-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start}
+.jr-col{display:flex;flex-direction:column;gap:10px;min-width:0}
+.jr-lado{gap:14px}
+.jr-cabtab{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap} .jr-cabtab small{text-transform:none;letter-spacing:0}
+.jr-modo{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--mut)}
+.jr-modo button{background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:700;cursor:pointer}
+.jr-modo button.on{background:var(--acc);border-color:var(--acc);color:#1a1405}
+.jr-ini-modo button{padding:8px 14px;font-size:14px}
+.jr-opmsg{min-height:18px;font-size:13px;color:var(--down)} .jr-opmsg.ok{color:var(--up)}
+.jr-tabla{overflow-x:auto}
+.jr-tabla table{width:100%;border-collapse:collapse;font-size:13.5px}
+.jr-tabla th{text-align:right;color:var(--mut);font-weight:600;font-size:11px;letter-spacing:.04em;text-transform:uppercase;padding:6px 6px;border-bottom:1px solid var(--line)}
+.jr-tabla th small{text-transform:none;letter-spacing:0;font-weight:400}
+.jr-tabla td{text-align:right;padding:7px 6px;border-bottom:1px solid var(--row);white-space:nowrap}
+.jr-tabla th:first-child,.jr-tabla td:first-child{text-align:left}
+.jr-tabla td:first-child small{display:block;color:var(--mut);font-size:11px}
+.jr-tabla td small.r{display:block;font-size:11px} .jr-prom{color:var(--mut)}
+.jr-tabla tr.nueva td,.jr-fila.nueva{animation:jrFlash 1.6s ease-out}
+@keyframes jrFlash{0%{background:rgba(214,168,75,.35)}100%{background:transparent}}
+.jr-tabla tr.susp td{opacity:.5} .jr-tag-s{color:var(--down);font-size:11px}
+.jr-op{display:inline-flex;gap:4px;align-items:center}
+.jr-op input{width:72px;background:var(--panel2);border:1px solid var(--line);border-radius:7px;color:var(--txt);padding:4px 6px;font-size:12.5px}
+.jr-op button{padding:4px 8px;font-size:12px;border-radius:7px}
+.jr-op .c{color:var(--up)} .jr-op .v{color:var(--down)}
+.jr-cau{display:flex;flex-direction:column;gap:8px}
 .jr-cau-in{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12px;color:var(--mut)}
 .jr-cau-in input{width:110px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;color:var(--txt);padding:6px 8px;font-size:13px;margin-left:4px}
 .jr-cau-in label:nth-child(2) input{width:60px}
-.jr-rank div.fila-r{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--row);font-size:14px}
+.jr-rank div.fila-r,.jr-mia .fila-r{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--row);font-size:14px}
 .jr-rank .yo{color:var(--acc);font-weight:700}
-.jr-tabla{overflow-x:auto}
-.jr-tabla table{width:100%;border-collapse:collapse;font-size:13.5px}
-.jr-tabla th{text-align:right;color:var(--mut);font-weight:600;font-size:11px;letter-spacing:.04em;text-transform:uppercase;padding:6px 8px;border-bottom:1px solid var(--line)}
-.jr-tabla td{text-align:right;padding:7px 8px;border-bottom:1px solid var(--row);white-space:nowrap}
-.jr-tabla th:first-child,.jr-tabla td:first-child{text-align:left}
-.jr-tabla td:first-child small{display:block;color:var(--mut);font-size:11px}
-.jr-tabla tr.rev td{background:rgba(116,172,223,.06)}
-.jr-tabla tr.nueva td{animation:jrFlash 1.6s ease-out}
-@keyframes jrFlash{0%{background:rgba(214,168,75,.35)}100%{background:transparent}}
-.jr-op{display:inline-flex;gap:4px;align-items:center}
-.jr-op input{width:64px;background:var(--panel2);border:1px solid var(--line);border-radius:7px;color:var(--txt);padding:4px 6px;font-size:12.5px}
-.jr-op button{padding:4px 8px;font-size:12px;border-radius:7px}
-.jr-op .c{color:var(--up)} .jr-op .v{color:var(--down)}
+.jr-mia-tot{display:flex;gap:18px;margin:4px 0 6px} .jr-mia-tot>div{display:flex;flex-direction:column} .jr-mia-tot b{font-size:18px}
+.jr-mia .fila-r small{display:block;color:var(--mut);font-size:11.5px}
+.jr-mia .fila-r>span:last-child{text-align:right}
 .jr-log{max-height:220px;overflow:auto;font-size:13px;color:var(--mut);display:flex;flex-direction:column-reverse;gap:4px}
 .jr-log div b{color:var(--txt)}
+.jr-solo-cel{display:none!important}
+.jr-tabs{display:none}
+
+/* final */
 .jr-revela{text-align:center;padding:14px;border-radius:12px;background:rgba(214,168,75,.09);border:1px solid rgba(214,168,75,.3);font-size:15px}
 .jr-revela b.dia{display:block;font-size:26px;margin:4px 0;color:var(--acc)}
 #f-rank .fila-r{display:grid;grid-template-columns:40px 1fr auto auto;gap:12px;align-items:baseline;padding:9px 4px;border-bottom:1px solid var(--row);font-size:15px}
@@ -219,37 +264,63 @@ main.jr{grid-template-columns:minmax(0,1fr)}
 .jr-movs{display:flex;flex-wrap:wrap;gap:6px}
 .jr-movs span{padding:4px 9px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);font-size:12.5px}
 .vacio{color:var(--mut);font-size:13px;padding:8px 0}
-@media (max-width:860px){ .jr-grid{grid-template-columns:minmax(0,1fr)} .jr-barra #b-listo{margin-left:0;width:100%} .jr-rue{max-width:240px} }
-.jr-ruedas{display:flex;align-items:center;justify-content:center;gap:10px}
-.jr-ruedas .jr-rue{flex:1.6;max-width:240px;margin:0} .jr-ruedas .jr-chica{flex:1;max-width:150px}
-.jr-rue svg .rueda{transition:transform 2.6s cubic-bezier(.17,.67,.2,1)}
-.jr-cabtab{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap} .jr-cabtab small{text-transform:none;letter-spacing:0}
-.jr-modo{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--mut)}
-.jr-modo button{background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:700;cursor:pointer}
-.jr-modo button.on{background:var(--acc);border-color:var(--acc);color:#1a1405}
-.jr-tabla td small.r{display:block;font-size:11px}
-.jr-disp{display:flex;flex-direction:column;align-items:center;gap:4px}
-.jr-num{min-width:120px;padding:14px 10px;border-radius:12px;text-align:center;font:800 26px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--panel2);border:1px solid var(--line);color:var(--mut);transition:background .07s,color .07s}
-.jr-num.up{background:rgba(47,191,113,.16);color:var(--up);border-color:rgba(47,191,113,.45)}
-.jr-num.dn{background:rgba(240,97,109,.16);color:var(--down);border-color:rgba(240,97,109,.45)}
-.jr-num.ev{background:rgba(214,168,75,.18);color:var(--acc);border-color:rgba(214,168,75,.5);font-size:17px}
-.jr-num.fin{animation:jrLatido .5s ease-out 2}
-@keyframes jrLatido{50%{transform:scale(1.08)}}
-.jr-tabla tr.susp td{opacity:.5} .jr-tag-s{color:var(--down);font-size:11px}
-.jr-opmsg{min-height:18px;font-size:13px;color:var(--down)} .jr-opmsg.ok{color:var(--up)}
-.jr-ini-modo button{padding:8px 14px;font-size:14px}
-.jr-tabla table{min-width:max-content}
-.jr-tabla th,.jr-tabla td{padding-left:5px;padding-right:5px}
-.jr-tabla th{white-space:normal;max-width:78px}
-.jr-op input{width:58px}
-.jr-op button{padding:4px 7px}
-.jr-grid{grid-template-columns:minmax(230px,280px) minmax(0,1fr)}
-.jr-tabla table{font-size:13px}
-.jr-op{display:grid;grid-template-columns:1fr 1fr;gap:3px;width:122px}
-.jr-op input{grid-column:1/-1;width:100%;box-sizing:border-box}
-.jr-op button{padding:3px 4px}
-.jr-tabla th small{text-transform:none;letter-spacing:0;font-weight:400} .jr-prom{color:var(--mut)}
-@media (max-width:860px){ .jr-grid{grid-template-columns:minmax(0,1fr)} }
+
+/* panel para operar (se usa en el celular) */
+.jr-hoja-fondo{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:900}
+.jr-hoja{position:fixed;left:0;right:0;bottom:0;z-index:901;background:var(--bg);border:1px solid var(--line);border-bottom:0;border-radius:18px 18px 0 0;padding:10px 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;max-width:520px;margin:0 auto;box-shadow:0 -10px 30px rgba(0,0,0,.4)}
+.jr-hoja-asa{width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto}
+.jr-hoja-cab{display:flex;justify-content:space-between;align-items:baseline;font-size:18px} .jr-hoja-cab span{font-weight:700}
+.jr-seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.jr-seg button{background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:11px;font-size:15px;font-weight:700;cursor:pointer}
+.jr-seg-ch button{padding:7px;font-size:13px}
+#h-lado button.on[data-v="c"]{background:rgba(47,191,113,.18);border-color:var(--up);color:var(--up)}
+#h-lado button.on[data-v="v"]{background:rgba(240,97,109,.18);border-color:var(--down);color:var(--down)}
+#h-modo button.on{border-color:var(--acc);color:var(--acc)}
+#h-cant{background:var(--panel2);border:1px solid var(--line);border-radius:12px;color:var(--txt);padding:12px;font-size:24px;text-align:center;font-weight:700}
+.jr-rapidos{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.jr-rapidos button{background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:9px;padding:8px 0;font-size:13px;font-weight:700;cursor:pointer}
+.jr-hoja-tot{text-align:center;font-size:13px;min-height:18px} .jr-hoja-tot.mal{color:var(--down)}
+.jr-hoja-ok{padding:13px;font-size:16px}
+.jr-hoja-x{background:transparent;border-color:transparent;color:var(--mut)}
+
+/* lista de acciones (celular) */
+.jr-lista{display:flex;flex-direction:column}
+.jr-fila{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 4px;border-bottom:1px solid var(--row);cursor:pointer;background:none;border-left:0;border-right:0;border-top:0;color:var(--txt);text-align:left;font:inherit;width:100%}
+.jr-fila b{font-size:15px} .jr-fila small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+.jr-fila .der{text-align:right;font-size:15px;font-weight:700} .jr-fila .der small{font-weight:600}
+.jr-fila.susp{opacity:.5}
+
+@media (max-width:1050px){
+  .jr-escena{grid-template-columns:minmax(220px,300px) minmax(0,1fr)} .jr-barra{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:center;gap:10px 26px} .jr-barra #b-listo{margin-left:auto}
+  .jr-grid{grid-template-columns:minmax(0,1fr)} .jr-lado{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+}
+@media (max-width:760px){
+  .jr-pasos{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;scrollbar-width:none} .jr-pasos::-webkit-scrollbar{display:none}
+  .jr-paso{flex:0 0 100%;scroll-snap-align:center;box-sizing:border-box}
+  .jr-pasos-nav{display:flex;justify-content:center;align-items:center;gap:12px}
+  #p-dots{display:flex;gap:6px} #p-dots i{width:8px;height:8px;border-radius:50%;background:var(--line)} #p-dots i.on{background:var(--acc)}
+  .jr-ini{flex-direction:column;align-items:stretch} .jr-campo input,.jr-campo select{min-width:0}
+  .jr-solo-pc{display:none!important} .jr-solo-cel{display:flex!important}
+  .jr-juego{padding-bottom:74px}
+  .jr-escena{position:sticky;top:77px;z-index:50;grid-template-columns:140px minmax(0,1fr);gap:10px;padding:10px!important}
+  .jr-escena .jr-flecha{font-size:18px;top:-6px}
+  .jr-centro{gap:6px} .jr-chips span{padding:3px 9px;font-size:12px}
+  .jr-num{min-width:0;width:100%;box-sizing:border-box;padding:8px;font-size:28px} .jr-num.ev{font-size:18px}
+  .jr-evento{font-size:13px;padding:6px 8px;min-height:0} .jr-evento b{font-size:15px} .jr-evento small{display:none}
+  .jr-barra{gap:6px 16px} .jr-barra b{font-size:15px} .jr-barra .jr-lbl{font-size:10px}
+  .jr-barra #b-listo{width:100%;margin:0;padding:12px}
+  .jr-lado{display:flex}
+  .jr-juego [data-pane]{display:none}
+  .jr-juego[data-tab="mercado"] [data-pane="mercado"],.jr-juego[data-tab="cartera"] [data-pane="cartera"],
+  .jr-juego[data-tab="caucion"] [data-pane="caucion"],.jr-juego[data-tab="ranking"] [data-pane="ranking"]{display:flex}
+  .jr-juego[data-tab="mercado"] .jr-lado{display:none}
+  .jr-modo#modo{display:none}
+  .jr-cau-in{flex-direction:column;align-items:stretch} .jr-cau-in input{width:100%!important;box-sizing:border-box;margin:4px 0 0;padding:10px;font-size:16px} .jr-cau-in .jr-btn{padding:12px}
+  .jr-tabs{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:800;background:var(--bg);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+  .jr-tabs button{background:none;border:0;color:var(--mut);font-size:11px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;cursor:pointer}
+  .jr-tabs button span{font-size:19px} .jr-tabs button.on{color:var(--acc)}
+  #f-rank .fila-r{grid-template-columns:30px 1fr auto;font-size:14px} #f-rank .fila-r>span:nth-child(3){display:none}
+}
 </style>
 </head>
 <body>
@@ -262,15 +333,37 @@ main.jr{grid-template-columns:minmax(0,1fr)}
   <!-- inicio -->
   <section class="card jr-ancho" id="v-inicio">
     <div class="cab"><span class="ico">🎡</span><h2>¿Cómo se juega?</h2></div>
-    <ol class="jr-reglas">
-      <li><b>Se sortea un día real</b> de la bolsa argentina de los últimos dos años. Nadie sabe cuál es.</li>
-      <li><b>Cada jugador recibe $10.000.000.</b> Elegís: cartera <b>al azar</b> (70% en acciones del panel líder y 30% en pesos) o <b>la armás vos</b> en una tanda de armado antes del primer giro. Todo arranca al precio de cierre del día anterior.</li>
-      <li><b>Gira la rueda y corre el display:</b> la rueda sortea una acción y el display cuánto se mueve (de −10% a +10%). Ese movimiento es del juego y le pega a todos. Una acción puede salir varias veces.</li>
-      <li><b>Eventos:</b> a veces el display cae en 📣 EVENTO: pago de dividendos (cobrás en efectivo y la acción baja ese %) o suspensión de cotización (esa acción no se opera en la tanda siguiente).</li>
-      <li><b>Después de cada giro hay una tanda</b> para comprar y vender, por cantidad (VN) o por pesos, a los precios del juego. Vas armando tu posición a un precio promedio.</li>
-      <li><b>Caución:</b> colocás pesos a 1 día a la tasa que elijas. En el giro siguiente sale <b>ejecutada</b> (te acredita los pesos con el interés) o <b>rechazada</b> si pediste más de lo que pagó el mercado ese día.</li>
-      <li><b>La sorpresa del final:</b> todo se valúa al <b>cierre real</b> de ese día, gana el mayor rendimiento y se revela qué día era.</li>
-    </ol>
+    <div class="jr-pasos" id="pasos">
+      <div class="jr-paso">
+        <svg viewBox="0 0 240 150" aria-hidden="true"><rect x="60" y="22" width="120" height="108" rx="12" class="i-card"/><rect x="60" y="22" width="120" height="30" rx="12" class="i-acc"/><rect x="60" y="40" width="120" height="12" class="i-acc"/><circle cx="88" cy="16" r="5" class="i-mut"/><circle cx="152" cy="16" r="5" class="i-mut"/><text x="120" y="108" text-anchor="middle" class="i-big">?</text><text x="120" y="43" text-anchor="middle" class="i-tag">DÍA SORTEADO</text></svg>
+        <div><b>1 · Se sortea un día real de la bolsa</b><p>El juego elige al azar una rueda de los últimos dos años, con precios reales de BYMA. Nadie sabe cuál es: se revela al final.</p></div>
+      </div>
+      <div class="jr-paso">
+        <svg viewBox="0 0 240 150" aria-hidden="true"><circle cx="85" cy="75" r="50" class="i-acc"/><path d="M85 75 L85 25 A50 50 0 0 1 132.5 59.5 Z" class="i-cel"/><path d="M85 75 L132.5 59.5 A50 50 0 0 1 104 121 Z" class="i-up"/><path d="M85 75 L104 121 A50 50 0 0 1 36 87 Z" class="i-cel2"/><rect x="150" y="40" width="12" height="12" rx="3" class="i-up"/><text x="168" y="51" class="i-txt">Acciones</text><rect x="150" y="66" width="12" height="12" rx="3" class="i-acc"/><text x="168" y="77" class="i-txt">Pesos</text><text x="146" y="108" class="i-txt" style="font-weight:800">$ 10.000.000</text></svg>
+        <div><b>2 · Arrancás con $ 10.000.000</b><p>Elegís: <b>cartera al azar</b> (70% en acciones del panel líder y 30% en pesos) o <b>la armás vos</b> antes del primer giro. Todo arranca al precio de cierre del día anterior.</p></div>
+      </div>
+      <div class="jr-paso">
+        <svg viewBox="0 0 240 150" aria-hidden="true"><g transform="translate(78 78)"><circle r="56" class="i-cel2"/><path d="M0 0 L0 -56 A56 56 0 0 1 48.5 -28 Z" class="i-cel"/><path d="M0 0 L48.5 28 A56 56 0 0 1 0 56 Z" class="i-cel"/><path d="M0 0 L-48.5 28 A56 56 0 0 1 -48.5 -28 Z" class="i-cel"/><text x="14" y="-30" class="i-tic">GGAL</text><text x="-34" y="4" class="i-tic">YPFD</text><text x="4" y="38" class="i-tic">PAMP</text><circle r="9" class="i-acc"/></g><path d="M71 12 L85 12 L78 24 Z" class="i-acc"/><rect x="150" y="52" width="76" height="46" rx="10" class="i-upbg"/><text x="188" y="83" text-anchor="middle" class="i-num">+5%</text></svg>
+        <div><b>3 · Gira la rueda y corre el número</b><p>La rueda sortea una acción y el número que titila en verde y rojo se frena en cuánto se mueve, de −10% a +10%. Le pega a todos los que la tienen. Una acción puede salir varias veces.</p></div>
+      </div>
+      <div class="jr-paso">
+        <svg viewBox="0 0 240 150" aria-hidden="true"><rect x="40" y="34" width="160" height="44" rx="10" class="i-accbg"/><text x="120" y="63" text-anchor="middle" class="i-ev">📣 EVENTO</text><rect x="22" y="92" width="94" height="38" rx="9" class="i-card"/><text x="69" y="116" text-anchor="middle" class="i-txt">💰 Dividendos</text><rect x="124" y="92" width="94" height="38" rx="9" class="i-card"/><text x="171" y="116" text-anchor="middle" class="i-txt">⛔ Suspensión</text></svg>
+        <div><b>4 · A veces sale un evento</b><p><b>Pago de dividendos:</b> cobrás en efectivo y la acción baja ese %. <b>Suspensión:</b> esa acción no se puede operar en la tanda siguiente.</p></div>
+      </div>
+      <div class="jr-paso">
+        <svg viewBox="0 0 240 150" aria-hidden="true"><rect x="30" y="18" width="180" height="118" rx="14" class="i-card"/><text x="46" y="44" class="i-txt2">GGAL · $ 6.200</text><rect x="46" y="56" width="70" height="26" rx="7" class="i-upbg"/><text x="81" y="74" text-anchor="middle" class="i-upt">Comprar</text><rect x="124" y="56" width="70" height="26" rx="7" class="i-card2"/><text x="159" y="74" text-anchor="middle" class="i-txt">Vender</text><rect x="46" y="92" width="148" height="30" rx="7" class="i-card2"/><text x="120" y="112" text-anchor="middle" class="i-txt2">100 VN</text></svg>
+        <div><b>5 · Después de cada giro, una tanda para operar</b><p>Comprás y vendés por cantidad (VN) o por pesos, a los precios del juego, armando tu posición a precio promedio. Si no alcanza la plata, el juego te avisa cuánto podés comprar.</p></div>
+      </div>
+      <div class="jr-paso">
+        <svg viewBox="0 0 240 150" aria-hidden="true"><rect x="30" y="30" width="180" height="40" rx="10" class="i-card"/><text x="46" y="55" class="i-txt">Caución 1 día · TNA 30%</text><rect x="22" y="82" width="96" height="36" rx="9" class="i-upbg"/><text x="70" y="105" text-anchor="middle" class="i-upt">✅ Ejecutada</text><rect x="122" y="82" width="96" height="36" rx="9" class="i-dnbg"/><text x="170" y="105" text-anchor="middle" class="i-dnt">❌ Rechazada</text></svg>
+        <div><b>6 · Tus pesos pueden ganar con la caución</b><p>Colocás pesos a 1 día a la tasa que elijas. En el giro siguiente sale <b>ejecutada</b> (te acredita los pesos con el interés) o <b>rechazada</b> si pediste más de lo que pagó el mercado ese día.</p></div>
+      </div>
+      <div class="jr-paso">
+        <svg viewBox="0 0 240 150" aria-hidden="true"><rect x="40" y="18" width="160" height="40" rx="10" class="i-accbg"/><text x="120" y="43" text-anchor="middle" class="i-txt2">Era el jueves 23/10/2025</text><rect x="56" y="70" width="128" height="22" rx="6" class="i-card"/><text x="66" y="86" class="i-txt">🥇 Vos  +4,2%</text><rect x="56" y="96" width="128" height="22" rx="6" class="i-card2"/><text x="66" y="112" class="i-txt">🥈 Bot Toro  +1,8%</text><rect x="56" y="122" width="128" height="22" rx="6" class="i-card2"/><text x="66" y="138" class="i-txt">🥉 Bot Oso  −0,9%</text></svg>
+        <div><b>7 · La sorpresa del final</b><p>Después de 12 giros todo se valúa al <b>cierre real</b> de ese día. Gana el mayor rendimiento y se revela qué día jugaron.</p></div>
+      </div>
+    </div>
+    <div class="jr-pasos-nav"><button class="jr-btn" id="p-ant" aria-label="Paso anterior">◂</button><span id="p-dots"></span><button class="jr-btn" id="p-sig" aria-label="Paso siguiente">▸</button></div>
     <div class="jr-ini">
       <label class="jr-campo"><span>Tu nombre</span><input id="nombre" maxlength="16" placeholder="Jugador" autocomplete="off"></label>
       <div class="jr-campo"><span>Tu cartera inicial</span>
@@ -282,36 +375,61 @@ main.jr{grid-template-columns:minmax(0,1fr)}
   </section>
 
   <!-- partida -->
-  <section class="card jr-ancho" id="v-juego" hidden>
-    <div class="jr-barra">
-      <div><span class="jr-lbl">Giro</span><b id="g-giro">0 / 0</b></div>
-      <div><span class="jr-lbl">Tanda</span><b id="g-reloj">—</b></div>
-      <div><span class="jr-lbl">Tu patrimonio</span><b id="g-pat">—</b> <small id="g-rend"></small></div>
-      <div><span class="jr-lbl">Pesos disponibles</span><b id="g-pesos">—</b></div>
-      <button class="jr-btn" id="b-listo">Listo, siguiente giro ▸</button>
+  <section class="jr-ancho jr-juego" id="v-juego" data-tab="mercado" hidden>
+    <div class="card jr-escena">
+      <div class="jr-rue"><svg id="ruleta" viewBox="-110 -110 220 220"></svg><div class="jr-flecha">▼</div></div>
+      <div class="jr-centro">
+        <div class="jr-chips"><span>Giro <b id="g-giro">0 / 0</b></span><span>⏱ <b id="g-reloj">—</b></span></div>
+        <div id="disp" class="jr-num">0,00%</div>
+        <div class="jr-evento" id="g-evento">La ruleta está por girar…</div>
+      </div>
+      <div class="jr-barra">
+        <div><span class="jr-lbl">Tu patrimonio</span><b id="g-pat">—</b> <small id="g-rend"></small></div>
+        <div><span class="jr-lbl">Pesos disponibles</span><b id="g-pesos">—</b></div>
+        <button class="jr-btn jr-prim" id="b-listo">Listo, siguiente giro ▸</button>
+      </div>
     </div>
     <div class="jr-grid">
-      <div class="jr-col">
-        <div class="jr-ruedas"><div class="jr-rue"><svg id="ruleta" viewBox="-110 -110 220 220"></svg><div class="jr-flecha">▼</div></div>
-          <div class="jr-disp"><div class="jr-subt">Variación</div><div id="disp" class="jr-num">0,00%</div></div></div>
-        <div class="jr-evento" id="g-evento">La ruleta está por girar…</div>
-        <div class="jr-cau">
-          <div class="jr-subt">💰 Caución a 1 día</div>
-          <div class="jr-cau-in"><label>Monto $<input id="c-monto" inputmode="numeric" autocomplete="off"></label><label>Tasa TNA %<input id="c-tasa" inputmode="decimal" autocomplete="off" placeholder="ej. 30"></label><button class="jr-btn" id="b-cau">Colocar</button></div>
-          <div class="jr-nota" id="c-estado">Se resuelve en el próximo giro: ejecutada (te acredita pesos + interés) o rechazada por tasa.</div>
-        </div>
-        <div class="jr-rank"><div class="jr-subt">🏆 Posiciones</div><div id="g-rank"></div></div>
-      </div>
-      <div class="jr-col jr-col2">
+      <div class="card jr-col jr-col2" data-pane="mercado">
         <div class="jr-cabtab"><div class="jr-subt">📋 Acciones de esta partida <small>(precios del juego)</small></div>
           <div class="jr-modo" id="modo"><span>Operar en:</span><button data-m="vn" class="on">VN</button><button data-m="pesos">$</button></div></div>
         <div class="jr-opmsg" id="op-msg" aria-live="polite"></div>
-        <div class="jr-tabla"><table><thead><tr><th>Acción</th><th>Precio</th><th>Var. en el juego</th><th>Tenés (VN)<br><small>y precio prom.</small></th><th>Valor</th><th>Resultado</th><th>Operar</th></tr></thead><tbody id="g-tabla"></tbody></table></div>
-        <div class="jr-subt">📜 Lo que pasó</div>
-        <div class="jr-log" id="g-log"></div>
+        <div class="jr-tabla jr-solo-pc"><table><thead><tr><th>Acción</th><th>Precio</th><th>Var. en el juego</th><th>Tenés (VN)<br><small>y precio prom.</small></th><th>Valor</th><th>Resultado</th><th>Operar</th></tr></thead><tbody id="g-tabla"></tbody></table></div>
+        <p class="jr-nota jr-solo-cel">Tocá una acción para comprar o vender.</p>
+        <div class="jr-lista jr-solo-cel" id="g-lista"></div>
+      </div>
+      <div class="jr-col jr-lado">
+        <div class="card jr-mia" data-pane="cartera">
+          <div class="jr-subt">💼 Mi cartera</div>
+          <div class="jr-mia-tot"><div><span class="jr-lbl">Patrimonio</span><b id="m-pat">—</b><small id="m-rend"></small></div><div><span class="jr-lbl">Pesos</span><b id="m-pesos">—</b></div></div>
+          <div id="m-pos"></div>
+        </div>
+        <div class="card jr-cau" data-pane="caucion">
+          <div class="jr-subt">💰 Caución a 1 día</div>
+          <div class="jr-cau-in"><label>Monto $<input id="c-monto" inputmode="numeric" autocomplete="off" placeholder="todo"></label><label>Tasa TNA %<input id="c-tasa" inputmode="decimal" autocomplete="off" placeholder="ej. 30"></label><button class="jr-btn" id="b-cau">Colocar</button></div>
+          <div class="jr-nota" id="c-estado">Se resuelve en el próximo giro: ejecutada (te acredita pesos + interés) o rechazada por tasa.</div>
+        </div>
+        <div class="card jr-rank" data-pane="ranking"><div class="jr-subt">🏆 Posiciones</div><div id="g-rank"></div>
+          <div class="jr-subt" style="margin-top:10px">📜 Lo que pasó</div><div class="jr-log" id="g-log"></div></div>
       </div>
     </div>
+    <nav class="jr-tabs" id="tabs"><button data-t="mercado" class="on"><span>📈</span>Mercado</button><button data-t="cartera"><span>💼</span>Cartera</button><button data-t="caucion"><span>💰</span>Caución</button><button data-t="ranking"><span>🏆</span>Ranking</button></nav>
   </section>
+
+  <!-- panel para operar (celular) -->
+  <div class="jr-hoja-fondo" id="hoja-fondo" hidden></div>
+  <div class="jr-hoja" id="hoja" role="dialog" aria-modal="true" aria-labelledby="h-tit" hidden>
+    <div class="jr-hoja-asa"></div>
+    <div class="jr-hoja-cab"><b id="h-tit">—</b><span id="h-px">—</span></div>
+    <div class="jr-nota" id="h-pos">—</div>
+    <div class="jr-seg" id="h-lado"><button data-v="c" class="on">Comprar</button><button data-v="v">Vender</button></div>
+    <div class="jr-seg jr-seg-ch" id="h-modo"><button data-v="vn" class="on">Cantidad (VN)</button><button data-v="pesos">Pesos ($)</button></div>
+    <input id="h-cant" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="Cantidad">
+    <div class="jr-rapidos" id="h-rap"><button data-f=".25">25%</button><button data-f=".5">50%</button><button data-f=".75">75%</button><button data-f="1">Todo</button></div>
+    <div class="jr-nota jr-hoja-tot" id="h-tot" aria-live="polite">—</div>
+    <button class="jr-btn jr-prim jr-hoja-ok" id="h-ok">Confirmar</button>
+    <button class="jr-btn jr-hoja-x" id="h-x">Cancelar</button>
+  </div>
 
   <!-- final -->
   <section class="card jr-ancho" id="v-fin" hidden>
@@ -331,7 +449,7 @@ main.jr{grid-template-columns:minmax(0,1fr)}
 </footer>
 
 <script>
-(() => {   // La Rueda v2 · nivel Principiante: dos ruedas (activo y %), precios del juego, valuación final al cierre real
+(() => {   // La Rueda v5 · nivel Principiante: dos ruedas (activo y %), precios del juego, valuación final al cierre real
 const $ = s => document.querySelector(s);
 const BYMA = "https://open.bymadata.com.ar/vanoms-be-core/rest/api/bymadata/free/chart/historical-series/history";
 const BCRA = "https://api.bcra.gob.ar/estadisticas/v4.0/monetarias/";
@@ -398,7 +516,7 @@ async function nuevaPartida(){
     G = {D, A, acc:lista, cau, giro:0, fase:"ruleta", log:[], ultima:null};
     const nombre = ($("#nombre").value || "Jugador").trim().slice(0,16);
     G.jug = [nombre, ...BOTS].map((n,k) => cartera(n, k>0, k===0 && INICIO==="propia"));
-    $("#v-inicio").hidden = true; $("#v-juego").hidden = false; $("#v-fin").hidden = true;
+    $("#v-inicio").hidden = true; $("#v-juego").hidden = false; $("#v-fin").hidden = true; $("#v-juego").dataset.tab = "mercado"; document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on", x.dataset.t==="mercado"));
     $("#c-monto").value = ""; $("#c-tasa").value = ""; $("#c-estado").textContent = "Se resuelve en el próximo giro: ejecutada (te acredita pesos + interés) o rechazada por tasa.";
     anotar(`Se sorteó una rueda. Arrancan todos con <b>${pesos(CAPITAL)}</b>.`);
     dibujarRuedas(); msg("");
@@ -426,14 +544,14 @@ function rueda(svg, items, colores, fs){
     const a0 = (i/n)*2*Math.PI - Math.PI/2, a1 = ((i+1)/n)*2*Math.PI - Math.PI/2, r = 100;
     const p = ang => `${(Math.cos(ang)*r).toFixed(2)},${(Math.sin(ang)*r).toFixed(2)}`;
     g += `<path d="M0,0 L${p(a0)} A${r},${r} 0 0,1 ${p(a1)} Z" fill="${colores(it,i)}" stroke="var(--bg)" stroke-width="1.5"/>`;
-    const am = (a0+a1)/2, tx = Math.cos(am)*64, ty = Math.sin(am)*64;
+    const am = (a0+a1)/2, tx = Math.cos(am)*66, ty = Math.sin(am)*66;
     g += `<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" transform="rotate(${(am*180/Math.PI+90).toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)})" text-anchor="middle" dominant-baseline="middle" font-size="${fs}" font-weight="800" fill="#e6edf3">${it.txt}</text>`;
   });
   g += `</g><circle r="15" fill="var(--acc)" stroke="var(--bg)" stroke-width="3"/>`;
   svg.innerHTML = g;
 }
 function dibujarRuedas(){
-  rueda($("#ruleta"), G.acc.map(a=>({txt:a.t})), (it,i)=>["#1f3a5f","#2b4c7e","#14263d","#24405f"][i%4], 9.5);
+  rueda($("#ruleta"), G.acc.map(a=>({txt:a.t})), (it,i)=>["#1f3a5f","#2b4c7e","#14263d","#24405f"][i%4], G.acc.length>10 ? 11.5 : 13);
   G.rot1 = 0; const d = $("#disp"); d.className = "jr-num"; d.textContent = "0,00%";
 }
 function llevarA(svg, idx, n, rotPrev){
@@ -520,7 +638,7 @@ function tanda(){
 }
 function finTanda(){
   if(!G || G.fase!=="tanda") return;
-  clearInterval(reloj); G.fase = "espera"; $("#g-reloj").textContent = "—"; $("#b-listo").disabled = true;
+  clearInterval(reloj); G.fase = "espera"; $("#g-reloj").textContent = "—"; $("#b-listo").disabled = true; cerrarHoja();
   G.jug.filter(j=>j.bot).forEach(jugarBot);
   pintar();
   if(G.giro >= N_GIROS) return setTimeout(final, 900);
@@ -565,6 +683,18 @@ function pintar(){
       <td>${toc ? `<b class="${cls(res)}">${res>=0?"+":""}${pesos(res)}</b><small class="r ${cls(res)}">${inv?pct(res/inv*100):""}</small>` : "—"}</td>
       <td><span class="jr-op"><input data-t="${a.t}" inputmode="numeric" placeholder="${MODO==="vn"?"cant. VN":"$ monto"}"><button class="jr-btn c" data-op="c" data-t="${a.t}" ${a.susp?"disabled":""}>Comprar</button><button class="jr-btn v" data-op="v" data-t="${a.t}" ${q&&!a.susp?"":"disabled"}>Vender</button></span></td></tr>`;
   }).join("");
+  $("#g-lista").innerHTML = G.acc.map(a => {
+    const q = y.pos[a.t]||0;
+    return `<button class="jr-fila${G.ultima===a.t?" nueva":""}${a.susp?" susp":""}" data-t="${a.t}"><span><b>${a.t}</b><small>${q ? `Tenés ${fmt(q,0)} · ${pesos(q*a.px)}` : a.nom}${a.susp?" · ⛔ suspendida":""}</small></span>
+      <span class="der">${px2(a.px)}<small class="${cls(a.juego)}">${a.veces ? pct(a.juego) : "sin cambios"}</small></span></button>`;
+  }).join("");
+  $("#m-pat").textContent = pesos(v); $("#m-rend").innerHTML = ` <span class="${cls(v-CAPITAL)}">${pct((v/CAPITAL-1)*100)}</span>`; $("#m-pesos").textContent = pesos(y.pesos);
+  const mias = G.acc.filter(a => (y.pos[a.t]||0)>0 || invertido(y,a)>0);
+  $("#m-pos").innerHTML = mias.map(a => { const q = y.pos[a.t]||0, res = resultado(y,a), inv = invertido(y,a);
+    return `<div class="fila-r"><span><b>${a.t}</b><small>${q ? `${fmt(q,0)} VN · prom. ${px2((y.costo[a.t]||0)/q)}` : "vendida"}</small></span><span>${q ? pesos(q*a.px) : "—"}<small class="${cls(res)}">${res>=0?"+":""}${pesos(res)}${inv?" ("+pct(res/inv*100)+")":""}</small></span></div>`; }).join("")
+    + (y.cau.length ? `<div class="fila-r"><span><b>Caución</b><small>se resuelve en el próximo giro</small></span><span>${pesos(y.cau.reduce((s,c)=>s+c.monto,0))}</span></div>` : "")
+    || `<div class="vacio">Todavía no tenés acciones: todo está en pesos.</div>`;
+  if(HOJA) pintarHoja();
   G.ultima = G.fase==="tanda" ? G.ultima : null;
   const R = G.jug.map(j=>({j, v:valor(j)})).sort((a,b)=>b.v-a.v);
   $("#g-rank").innerHTML = R.map((x,i)=>`<div class="fila-r ${x.j===y?"yo":""}"><span>${i+1}. ${x.j.nombre}</span><span class="${cls(x.v-CAPITAL)}">${pct((x.v/CAPITAL-1)*100)}</span></div>`).join("");
@@ -584,7 +714,50 @@ function final(){
     return `<tr><td><b>${a.t}</b><small>${a.nom}</small></td><td>${fmt(q,0)}</td><td>${px2(pm)}</td><td>${px2(a.px)}</td><td><b>${px2(a.cie)}</b></td><td><b class="${cls(r)}">${r>=0?"+":""}${pesos(r)}</b></td></tr>`; }).join("")
     || `<tr><td colspan="6" class="vacio">Terminaste sin acciones: todo en pesos.</td></tr>`;
   $("#f-movs").innerHTML = [...G.acc].sort((a,b)=>b.mov-a.mov).map(a=>`<span>${a.t} <b class="${cls(a.mov)}">${pct(a.mov)}</b></span>`).join("");
-  $("#v-juego").hidden = true; $("#v-fin").hidden = false; window.scrollTo({top:0, behavior:"smooth"});
+  cerrarHoja(); $("#v-juego").hidden = true; $("#v-fin").hidden = false; window.scrollTo({top:0, behavior:"smooth"});
+}
+
+// compra o venta del jugador: n = cantidad (VN) o monto ($) según modo; n vacío = todo
+function revisar(t, compra, n, modo){
+  const a = acc(t), y = yo(); if(!a) return {ok:false, txt:""};
+  if(a.susp) return {ok:false, txt:`${a.t} está suspendida en esta tanda.`};
+  const tiene = y.pos[a.t]||0, maxC = Math.floor(y.pesos/a.px);
+  const q = n ? (modo==="vn" ? n : (compra ? Math.floor(n/a.px) : Math.ceil(n/a.px))) : (compra ? maxC : tiene);
+  if(n && compra && (modo==="vn" ? n > maxC : n > y.pesos))
+    return {ok:false, q, txt:`No te alcanza: con ${pesos(y.pesos)} podés comprar hasta <b>${fmt(maxC,0)} VN</b> de ${a.t} (${pesos(maxC*a.px)}).`};
+  if(n && !compra && (modo==="vn" ? n > tiene : n > tiene*a.px))
+    return {ok:false, q, txt: tiene ? `No tenés tanto: de ${a.t} tenés <b>${fmt(tiene,0)} VN</b> (${pesos(tiene*a.px)}).` : `No tenés ${a.t} para vender.`};
+  if(compra && q < 1) return {ok:false, q, txt:`No te alcanza para comprar ni 1 VN de ${a.t}.`};
+  if(!compra && Math.min(q, tiene) < 1) return {ok:false, q, txt:`No tenés ${a.t} para vender.`};
+  return {ok:true, q: compra ? q : Math.min(q, tiene)};
+}
+function operar(t, compra, n, modo){
+  const r = revisar(t, compra, n, modo); if(!r.ok) return r;
+  const a = acc(t), hecho = compra ? comprar(yo(), a, r.q) : vender(yo(), a, r.q);
+  anotar(`${compra?"Compraste":"Vendiste"} <b>${fmt(hecho,0)} ${a.t}</b> a ${px2(a.px)} (${pesos(hecho*a.px)}).`);
+  return {ok:true, txt:`✓ ${compra?"Compraste":"Vendiste"} ${fmt(hecho,0)} ${a.t} a ${px2(a.px)}.`};
+}
+
+// ---------- panel para operar (celular)
+let HOJA = null;
+function abrirHoja(t){ HOJA = {t, compra:true, modo:"vn"}; $("#h-cant").value = ""; $("#hoja").hidden = false; $("#hoja-fondo").hidden = false;
+  document.querySelectorAll("#h-lado button").forEach(x=>x.classList.toggle("on", x.dataset.v==="c"));
+  document.querySelectorAll("#h-modo button").forEach(x=>x.classList.toggle("on", x.dataset.v==="vn")); pintarHoja(); }
+function cerrarHoja(){ HOJA = null; $("#hoja").hidden = true; $("#hoja-fondo").hidden = true; }
+function pintarHoja(){
+  const a = acc(HOJA.t), y = yo(), q = y.pos[a.t]||0, n = +$("#h-cant").value.replace(/\D/g,"");
+  $("#h-tit").textContent = `${a.t} · ${a.nom}`; $("#h-px").textContent = px2(a.px);
+  $("#h-pos").innerHTML = q ? `Tenés ${fmt(q,0)} VN · prom. ${px2((y.costo[a.t]||0)/q)} · <span class="${cls(resultado(y,a))}">${resultado(y,a)>=0?"+":""}${pesos(resultado(y,a))}</span>` : `No tenés ${a.t} · pesos disponibles ${pesos(y.pesos)}`;
+  $("#h-cant").placeholder = HOJA.modo==="vn" ? "Cantidad de VN" : "Monto en $";
+  const tot = $("#h-tot"), ok = $("#h-ok");
+  ok.textContent = HOJA.compra ? "Confirmar compra" : "Confirmar venta";
+  if(G.fase!=="tanda"){ tot.textContent = "Esperá a que termine el giro para operar."; tot.className = "jr-nota jr-hoja-tot mal"; ok.disabled = true; return; }
+  ok.disabled = false;
+  if(!n){ tot.textContent = HOJA.compra ? `Podés comprar hasta ${fmt(Math.floor(y.pesos/a.px),0)} VN (${pesos(Math.floor(y.pesos/a.px)*a.px)})` : (q ? `Podés vender hasta ${fmt(q,0)} VN (${pesos(q*a.px)})` : `No tenés ${a.t} para vender.`); tot.className = "jr-nota jr-hoja-tot"; ok.disabled = true; return; }
+  const r = revisar(a.t, HOJA.compra, n, HOJA.modo);
+  if(!r.ok){ tot.innerHTML = r.txt; tot.className = "jr-nota jr-hoja-tot mal"; ok.disabled = true; return; }
+  const resto = HOJA.compra ? y.pesos - r.q*a.px : y.pesos + r.q*a.px;
+  tot.textContent = `${fmt(r.q,0)} VN × ${px2(a.px)} = ${pesos(r.q*a.px)} · te quedan ${pesos(resto)} en pesos`; tot.className = "jr-nota jr-hoja-tot";
 }
 
 function msg(t, ok){ const m = $("#op-msg"); if(!m) return; m.innerHTML = t; m.classList.toggle("ok", !!ok); }
@@ -598,22 +771,33 @@ $("#modo-ini").addEventListener("click", e => { const b = e.target.closest("butt
 $("#modo").addEventListener("click", e => { const b = e.target.closest("button"); if(!b) return; MODO = b.dataset.m;
   document.querySelectorAll("#modo button").forEach(x=>x.classList.toggle("on", x===b)); if(G) pintar(); });
 $("#g-tabla").addEventListener("click", e => {
-  const b = e.target.closest("button[data-op]"); if(!b || G.fase!=="tanda") return;
-  const a = acc(b.dataset.t), inp = document.querySelector(`#g-tabla input[data-t="${a.t}"]`), n = +String(inp.value).replace(/\D/g,""); if(a.susp) return;
-  const y = yo(), compra = b.dataset.op==="c";
-  // sin número: comprar con todos los pesos / vender toda la posición
-  let q = n ? (MODO==="vn" ? n : (compra ? Math.floor(n/a.px) : Math.ceil(n/a.px))) : (compra ? y.pesos/a.px : (y.pos[a.t]||0));
-  const tiene = y.pos[a.t]||0, maxC = Math.floor(y.pesos/a.px);
-  // validación: no se ejecuta si no alcanza la plata o los VN
-  if(n && compra && (MODO==="vn" ? n > maxC : n > y.pesos))
-    return msg(`No te alcanza: con ${pesos(y.pesos)} podés comprar hasta <b>${fmt(maxC,0)} VN</b> de ${a.t} (${pesos(maxC*a.px)}).`);
-  if(n && !compra && (MODO==="vn" ? n > tiene : n > tiene*a.px))
-    return msg(tiene ? `No tenés tanto: de ${a.t} tenés <b>${fmt(tiene,0)} VN</b> (${pesos(tiene*a.px)}).` : `No tenés ${a.t} para vender.`);
-  const hecho = compra ? comprar(y, a, q) : vender(y, a, q);
-  if(hecho){ anotar(`${compra?"Compraste":"Vendiste"} <b>${fmt(hecho,0)} ${a.t}</b> a ${px2(a.px)} (${pesos(hecho*a.px)}).`); msg(`✓ ${compra?"Compraste":"Vendiste"} ${fmt(hecho,0)} ${a.t} a ${px2(a.px)}.`, true); }
-  else msg(compra ? `No te alcanza para comprar ni 1 VN de ${a.t}.` : `No tenés ${a.t} para vender.`);
-  pintar();
+  const b = e.target.closest("button[data-op]"); if(!b || !G || G.fase!=="tanda") return;
+  const inp = document.querySelector(`#g-tabla input[data-t="${b.dataset.t}"]`), n = +String(inp.value).replace(/\D/g,"");
+  const r = operar(b.dataset.t, b.dataset.op==="c", n, MODO); msg(r.txt, r.ok); pintar();
 });
+$("#g-lista").addEventListener("click", e => { const b = e.target.closest("button[data-t]"); if(b && G) abrirHoja(b.dataset.t); });
+$("#hoja-fondo").onclick = cerrarHoja; $("#h-x").onclick = cerrarHoja;
+$("#h-lado").addEventListener("click", e => { const b = e.target.closest("button"); if(!b || !HOJA) return; HOJA.compra = b.dataset.v==="c";
+  document.querySelectorAll("#h-lado button").forEach(x=>x.classList.toggle("on", x===b)); pintarHoja(); });
+$("#h-modo").addEventListener("click", e => { const b = e.target.closest("button"); if(!b || !HOJA) return; HOJA.modo = b.dataset.v; $("#h-cant").value = "";
+  document.querySelectorAll("#h-modo button").forEach(x=>x.classList.toggle("on", x===b)); pintarHoja(); });
+$("#h-cant").addEventListener("input", e => { const n = +e.target.value.replace(/\D/g,""); e.target.value = n ? n.toLocaleString("es-AR") : ""; if(HOJA) pintarHoja(); });
+$("#h-rap").addEventListener("click", e => { const b = e.target.closest("button"); if(!b || !HOJA) return;
+  const a = acc(HOJA.t), y = yo(), f = +b.dataset.f;
+  const base = HOJA.compra ? (HOJA.modo==="vn" ? Math.floor(y.pesos/a.px) : y.pesos) : (HOJA.modo==="vn" ? (y.pos[a.t]||0) : (y.pos[a.t]||0)*a.px);
+  const n = Math.floor(base*f); $("#h-cant").value = n ? n.toLocaleString("es-AR") : ""; pintarHoja(); });
+$("#h-ok").onclick = () => { if(!HOJA || G.fase!=="tanda") return; const n = +$("#h-cant").value.replace(/\D/g,"");
+  const r = operar(HOJA.t, HOJA.compra, n, HOJA.modo); msg(r.txt, r.ok); if(r.ok){ cerrarHoja(); } pintar(); };
+$("#tabs").addEventListener("click", e => { const b = e.target.closest("button"); if(!b) return; $("#v-juego").dataset.tab = b.dataset.t;
+  document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on", x===b));
+  window.scrollTo({top: Math.max(0, $("#v-juego").getBoundingClientRect().top + window.scrollY - 80)}); });
+// instrucciones: puntitos para el carrusel del celular
+(() => { const P = $("#pasos"), n = P.children.length, D = $("#p-dots");
+  D.innerHTML = Array.from({length:n}, (_,i)=>`<i class="${i?"":"on"}"></i>`).join("");
+  const ir = k => P.scrollTo({left: P.clientWidth*k, behavior:"smooth"});
+  const act = () => Math.round(P.scrollLeft / Math.max(1,P.clientWidth));
+  P.addEventListener("scroll", () => { const k = act(); [...D.children].forEach((x,i)=>x.classList.toggle("on", i===k)); }, {passive:true});
+  $("#p-ant").onclick = () => ir(Math.max(0, act()-1)); $("#p-sig").onclick = () => ir(Math.min(n-1, act()+1)); })();
 $("#g-tabla").addEventListener("input", e => { if(e.target.matches("input")){ const n = +e.target.value.replace(/\D/g,""); e.target.value = n ? n.toLocaleString("es-AR") : ""; } });
 $("#c-monto").addEventListener("input", e => { const n = +e.target.value.replace(/\D/g,""); e.target.value = n ? n.toLocaleString("es-AR") : ""; });
 $("#b-cau").onclick = () => {
