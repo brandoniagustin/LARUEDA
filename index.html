@@ -376,7 +376,7 @@ main.jr{grid-template-columns:minmax(0,1fr)}
       </div>
       <div class="jr-paso">
         <svg viewBox="0 0 240 150" aria-hidden="true"><rect x="40" y="34" width="160" height="44" rx="10" class="i-accbg"/><text x="120" y="63" text-anchor="middle" class="i-ev">📣 EVENTO</text><rect x="22" y="92" width="94" height="38" rx="9" class="i-card"/><text x="69" y="116" text-anchor="middle" class="i-txt">💰 Dividendos</text><rect x="124" y="92" width="94" height="38" rx="9" class="i-card"/><text x="171" y="116" text-anchor="middle" class="i-txt">⛔ Suspensión</text></svg>
-        <div><b>4 · A veces sale un evento</b><p><b>Pago de dividendos:</b> cobrás en efectivo y la acción baja ese %. <b>Suspensión:</b> esa acción no se puede operar en la tanda siguiente.</p></div>
+        <div><b>4 · A veces sale un evento (opcional)</b><p>Si los activás al armar la partida: <b>Pago de dividendos:</b> cobrás en efectivo y la acción baja ese %. <b>Suspensión:</b> esa acción no se puede operar en la tanda siguiente.</p></div>
       </div>
       <div class="jr-paso">
         <svg viewBox="0 0 240 150" aria-hidden="true"><rect x="30" y="18" width="180" height="118" rx="14" class="i-card"/><text x="46" y="44" class="i-txt2">GGAL · $ 6.200</text><rect x="46" y="56" width="70" height="26" rx="7" class="i-upbg"/><text x="81" y="74" text-anchor="middle" class="i-upt">Comprar</text><rect x="124" y="56" width="70" height="26" rx="7" class="i-card2"/><text x="159" y="74" text-anchor="middle" class="i-txt">Vender</text><rect x="46" y="92" width="148" height="30" rx="7" class="i-card2"/><text x="120" y="112" text-anchor="middle" class="i-txt2">100 VN</text></svg>
@@ -396,6 +396,8 @@ main.jr{grid-template-columns:minmax(0,1fr)}
       <label class="jr-campo"><span>Tu nombre</span><input id="nombre" maxlength="16" placeholder="Jugador" autocomplete="off"></label>
       <div class="jr-campo"><span>Tu cartera inicial</span>
         <div class="jr-modo jr-ini-modo" id="modo-ini"><button data-m="azar" class="on">🎲 Al azar</button><button data-m="propia">🛠️ La armo yo</button></div></div>
+      <div class="jr-campo"><span>Eventos</span>
+        <div class="jr-modo jr-ini-modo" id="modo-ev"><button data-m="si" class="on">📣 Con eventos</button><button data-m="no">Sin eventos</button></div></div>
       <label class="jr-campo"><span>Duración de cada tanda</span><select id="dur"><option value="45">45 segundos</option><option value="60" selected>1 minuto</option><option value="90">1 minuto y medio</option><option value="120">2 minutos</option></select></label>
       <button class="jr-btn jr-prim" id="b-jugar">🎲 Jugar contra 3 bots</button>
     </div>
@@ -500,7 +502,7 @@ const NIVEL = {nombre:"Principiante", caucion:false};
 const N_ACCIONES = 12, N_GIROS = 12, CAPITAL = 10e6;
 const BOTS = NIVEL.caucion ? ["Bot Toro 🐂", "Bot Oso 🐻", "Bot Tesorero 🏦"] : ["Bot Toro 🐂", "Bot Oso 🐻", "Bot Paciente 🐢"];
 const PCTS = [-10, -7, -5, -3, -1, 1, 3, 5, 7, 10];   // valores del display
-const P_EVENTO = 0.2;   // 1 de cada 5 giros, más o menos
+const P_EVENTO = 0.15, MAX_EVENTOS = 2;   // pocos y espaciados: como mucho 2 por partida y nunca en giros seguidos
 
 const hist = {};
 async function historia(t){
@@ -519,7 +521,8 @@ async function tasaCaucion(f){   // BCRA var. 150: pases entre terceros a 1 día
   return {dia: hoy ? +hoy.valor : null, ayer: ayer ? +ayer.valor : null};
 }
 
-let G = null, reloj = null, MODO = "vn", INICIO = "azar";
+const puedeOperar = () => G && (G.fase==="tanda" || G.fase==="previa");
+let G = null, reloj = null, MODO = "vn", INICIO = "azar", EVENTOS = true;
 const acc = t => G.acc.find(a=>a.t===t);
 const valor = j => j.pesos + j.cau.reduce((s,c)=>s+c.monto,0) + G.acc.reduce((s,a)=>s+(j.pos[a.t]||0)*a.px,0);
 const yo = () => G.jug[0];
@@ -595,15 +598,17 @@ async function girar(){
   G.fase = "ruleta"; $("#b-listo").disabled = true;
   resolverCauciones();
   G.acc.forEach(x => x.susp = false); msg("");
-  const ia = azar(G.acc.length), a = G.acc[ia], evento = G.giro>0 && Math.random() < P_EVENTO, v = PCTS[azar(PCTS.length)];
+  const ia = azar(G.acc.length), a = G.acc[ia], evento = EVENTOS && G.giro>0 && (G.eventos||0) < MAX_EVENTOS && G.ultEv !== G.giro && Math.random() < P_EVENTO, v = PCTS[azar(PCTS.length)];
   $("#g-evento").innerHTML = "🔤 Sorteando la acción…";
   await sortearPizarra(a.t, a.nom);
   $("#g-evento").innerHTML = `🎯 <b>${a.nom}</b>…`;
   await correrDisplay(evento ? null : v);
   G.giro++; G.ultima = a.t; a.veces++;
+  if(evento){ G.eventos = (G.eventos||0) + 1; G.ultEv = G.giro; }
+  const tipoDiv = evento && (G.ultTipo === "susp" || (G.ultTipo !== "div" && Math.random() < 0.65)); if(evento) G.ultTipo = tipoDiv ? "div" : "susp";
   const quien = G.jug.filter(j=>j.pos[a.t]>0);
   if(evento){
-    if(Math.random() < 0.65){   // pago de dividendos: cobro en efectivo y la acción ajusta
+    if(tipoDiv){   // pago de dividendos (si ya salió uno, el segundo evento es del otro tipo): cobro en efectivo y la acción ajusta
       const d = 2 + azar(5);
       quien.forEach(j => { const cobro = (j.pos[a.t]||0)*a.px*d/100; j.pesos += cobro; j.real[a.t] = (j.real[a.t]||0) + cobro; j.divs = (j.divs||0) + cobro; });
       a.px = a.px*(1-d/100); a.juego = (a.px/a.ant-1)*100;
@@ -661,7 +666,7 @@ function resolverCauciones(){
 // ---------- antes del primer giro: tiempo para mirar la cartera (el jugador gira, o gira sola a los 2 minutos)
 function previa(){
   G.fase = "previa"; const b = $("#b-listo"); b.disabled = false; b.textContent = "🔔 Arrancar la rueda";
-  $("#g-evento").innerHTML = "👀 <b>Mirá tu cartera</b><br><small>Cuando estés listo, tocá <b>Arrancar la rueda</b>. Si no, arranca sola en 2 minutos.</small>";
+  $("#g-evento").innerHTML = "👀 <b>Mirá tu cartera</b><br><small>Podés comprar y vender a precio de cierre del día anterior. Cuando estés listo, tocá <b>Arrancar la rueda</b>. Si no, arranca sola en 2 minutos.</small>";
   let s = 120; const el = $("#g-reloj");
   const tic = () => { el.textContent = `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`; el.classList.toggle("urge", s<=10); if(s--<=0) arrancar(); };
   clearInterval(reloj); tic(); reloj = setInterval(tic, 1000);
@@ -791,7 +796,7 @@ function pintarHoja(){
   $("#h-cant").placeholder = HOJA.modo==="vn" ? "Cantidad de VN" : "Monto en $";
   const tot = $("#h-tot"), ok = $("#h-ok");
   ok.textContent = HOJA.compra ? "Confirmar compra" : "Confirmar venta";
-  if(G.fase!=="tanda"){ tot.textContent = "Esperá a que termine el giro para operar."; tot.className = "jr-nota jr-hoja-tot mal"; ok.disabled = true; return; }
+  if(!puedeOperar()){ tot.textContent = "Esperá a que termine el giro para operar."; tot.className = "jr-nota jr-hoja-tot mal"; ok.disabled = true; return; }
   ok.disabled = false;
   if(!n){ tot.textContent = HOJA.compra ? `Podés comprar hasta ${fmt(Math.floor(y.pesos/a.px),0)} VN (${pesos(Math.floor(y.pesos/a.px)*a.px)})` : (q ? `Podés vender hasta ${fmt(q,0)} VN (${pesos(q*a.px)})` : `No tenés ${a.t} para vender.`); tot.className = "jr-nota jr-hoja-tot"; ok.disabled = true; return; }
   const r = revisar(a.t, HOJA.compra, n, HOJA.modo);
@@ -806,12 +811,15 @@ function msg(t, ok){ const m = $("#op-msg"); if(!m) return; m.innerHTML = t; m.c
 $("#b-jugar").onclick = nuevaPartida;
 $("#b-otra").onclick = () => { $("#v-fin").hidden = true; $("#v-inicio").hidden = false; };
 $("#b-listo").onclick = () => G && G.fase==="previa" ? arrancar() : finTanda();
+$("#modo-ev").addEventListener("click", e => { const b = e.target.closest("button"); if(!b) return; EVENTOS = b.dataset.m==="si";
+  document.querySelectorAll("#modo-ev button").forEach(x=>x.classList.toggle("on", x===b)); });
 $("#modo-ini").addEventListener("click", e => { const b = e.target.closest("button"); if(!b) return; INICIO = b.dataset.m;
   document.querySelectorAll("#modo-ini button").forEach(x=>x.classList.toggle("on", x===b)); });
 $("#modo").addEventListener("click", e => { const b = e.target.closest("button"); if(!b) return; MODO = b.dataset.m;
   document.querySelectorAll("#modo button").forEach(x=>x.classList.toggle("on", x===b)); if(G) pintar(); });
 $("#g-tabla").addEventListener("click", e => {
-  const b = e.target.closest("button[data-op]"); if(!b || !G || G.fase!=="tanda") return;
+  const b = e.target.closest("button[data-op]"); if(!b || !G) return;
+  if(!puedeOperar()) return msg("Esperá a que termine el giro para operar.");
   const inp = document.querySelector(`#g-tabla input[data-t="${b.dataset.t}"]`), n = +String(inp.value).replace(/\D/g,"");
   const r = operar(b.dataset.t, b.dataset.op==="c", n, MODO); msg(r.txt, r.ok); pintar();
 });
@@ -826,7 +834,7 @@ $("#h-rap").addEventListener("click", e => { const b = e.target.closest("button"
   const a = acc(HOJA.t), y = yo(), f = +b.dataset.f;
   const base = HOJA.compra ? (HOJA.modo==="vn" ? Math.floor(y.pesos/a.px) : y.pesos) : (HOJA.modo==="vn" ? (y.pos[a.t]||0) : (y.pos[a.t]||0)*a.px);
   const n = Math.floor(base*f); $("#h-cant").value = n ? n.toLocaleString("es-AR") : ""; pintarHoja(); });
-$("#h-ok").onclick = () => { if(!HOJA || G.fase!=="tanda") return; const n = +$("#h-cant").value.replace(/\D/g,"");
+$("#h-ok").onclick = () => { if(!HOJA || !puedeOperar()) return; const n = +$("#h-cant").value.replace(/\D/g,"");
   const r = operar(HOJA.t, HOJA.compra, n, HOJA.modo); msg(r.txt, r.ok); if(r.ok){ cerrarHoja(); } pintar(); };
 $("#tabs").addEventListener("click", e => { const b = e.target.closest("button"); if(!b) return; $("#v-juego").dataset.tab = b.dataset.t;
   document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on", x===b));
@@ -844,7 +852,7 @@ if(!NIVEL.caucion){ document.querySelector("main.jr").classList.add("jr-sin-cauc
 $("#g-tabla").addEventListener("input", e => { if(e.target.matches("input")){ const n = +e.target.value.replace(/\D/g,""); e.target.value = n ? n.toLocaleString("es-AR") : ""; } });
 $("#c-monto").addEventListener("input", e => { const n = +e.target.value.replace(/\D/g,""); e.target.value = n ? n.toLocaleString("es-AR") : ""; });
 $("#b-cau").onclick = () => {
-  if(!G || G.fase!=="tanda") return;
+  if(!puedeOperar()) return;
   const m = +$("#c-monto").value.replace(/\D/g,""), t = +String($("#c-tasa").value).replace(",",".");
   if(!(t>0 && t<300)) { $("#c-estado").textContent = "Poné una tasa nominal anual válida (por ejemplo 30)."; return; }
   if(colocar(yo(), m || yo().pesos, t)){ const c = yo().cau.at(-1); $("#c-estado").innerHTML = `⏳ Colocaste <b>${pesos(c.monto)}</b> al <b>${fmt(c.tasa,1)}%</b>. Se resuelve en el próximo giro.`; anotar(`Colocaste ${pesos(c.monto)} en caución al ${fmt(c.tasa,1)}%.`); $("#c-monto").value=""; pintar(); }
