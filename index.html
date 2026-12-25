@@ -441,6 +441,9 @@ main:not(.jr-pp) #pp-acc{display:none}
   .jr-pp .jr-escena{grid-template-areas:"piz chips" "piz disp" "ev ev" "dec dec"}
   .jr-pp #pp-dec{grid-area:dec;max-width:none}
 }
+
+.jr-son{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:14px;line-height:1.4;cursor:pointer;color:var(--txt)}
+.jr-son:hover{border-color:var(--acc)}
 </style>
 </head>
 <body>
@@ -537,7 +540,7 @@ main:not(.jr-pp) #pp-acc{display:none}
     <div class="card jr-escena">
       <div class="jr-piz"><div class="jr-piz-lbl">Acción sorteada</div><div class="jr-flaps" id="pizarra"></div><div class="jr-piz-nom" id="piz-nom">&nbsp;</div><div class="jr-tablero" id="tablero"></div></div>
       <div class="jr-centro">
-        <div class="jr-chips"><span>Giro <b id="g-giro">0 / 0</b></span><span>⏱ <b id="g-reloj">—</b></span></div>
+        <div class="jr-chips"><span>Giro <b id="g-giro">0 / 0</b></span><span>⏱ <b id="g-reloj">—</b></span><button class="jr-son" id="b-son" type="button" aria-label="Sonido">🔊</button></div>
         <div id="disp" class="jr-num">0,00%</div>
         <div class="jr-evento" id="g-evento">La rueda está por arrancar…</div>
         <div class="pp-dec" id="pp-dec" hidden></div>
@@ -738,8 +741,9 @@ function sortearPizarra(t, nom){
       k++;
       const tope = 16 + (ANCHO-1)*6;   // la luz salta al azar y en los últimos pasos camina hasta la acción sorteada
       if(luces.length){ if(k < tope-4) prender(azar(luces.length)); else if(k < tope) prender((fi - (tope-k) + luces.length*3) % luces.length); else if(fi>=0){ prender(-1); luces[fi].className = "fin"; } }
+      let sono = false;
       cajas().forEach((c,i) => { const listo = k > 16 + i*6; const ch = listo ? fin[i] : LETRAS[azar(LETRAS.length)];
-        if(c.dataset.ch !== ch){ c.dataset.ch = ch; c.innerHTML = ch===" " ? "&nbsp;" : ch; c.classList.remove("flip"); void c.offsetWidth; c.classList.add("flip"); } });
+        if(c.dataset.ch !== ch){ if(!sono){ SON.flap(); sono = true; } c.dataset.ch = ch; c.innerHTML = ch===" " ? "&nbsp;" : ch; c.classList.remove("flip"); void c.offsetWidth; c.classList.add("flip"); } });
       if(k > 16 + (ANCHO-1)*6 + 2){ clearInterval(id); $("#piz-nom").textContent = nom; $("#pizarra").classList.add("fin"); setTimeout(()=>{ $("#pizarra").classList.remove("fin"); res(); }, 500); }
     }, 60);
   });
@@ -791,11 +795,11 @@ function correrDisplay(fin){
     let k = 0, t = 40;
     const paso = () => {
       if(k++ < 26 && !quieto){
-        const v = Math.random()*20-10; d.textContent = (v>0?"+":"−") + fmt(Math.abs(v),2) + "%"; d.className = "jr-num " + (v>0?"up":"dn");
+        const v = Math.random()*20-10; d.textContent = (v>0?"+":"−") + fmt(Math.abs(v),2) + "%"; d.className = "jr-num " + (v>0?"up":"dn"); SON.tic();
         t *= 1.08; setTimeout(paso, t);
       } else {
-        if(fin==null){ d.textContent = "📣 EVENTO"; d.className = "jr-num ev fin"; }
-        else { d.textContent = (fin>0?"+":"−") + (Number.isInteger(fin) ? Math.abs(fin) : fmt(Math.abs(fin),2)) + "%"; d.className = "jr-num fin " + (fin>0?"up":"dn"); }
+        if(fin==null){ d.textContent = "📣 EVENTO"; d.className = "jr-num ev fin"; SON.evento(); }
+        else { d.textContent = (fin>0?"+":"−") + (Number.isInteger(fin) ? Math.abs(fin) : fmt(Math.abs(fin),2)) + "%"; d.className = "jr-num fin " + (fin>0?"up":"dn"); fin>0 ? SON.sube() : SON.baja(); }
         setTimeout(res, 700);
       }
     };
@@ -922,6 +926,7 @@ function final(){
   document.querySelectorAll("#v-fin .f-juego").forEach(x => x.hidden = !!G.pp);
   $("#f-movs").innerHTML = [...G.acc].sort((a,b)=>b.mov-a.mov).map(a=>`<span>${a.t} <b class="${cls(a.mov)}">${pct(a.mov)}</b></span>`).join("");
   const ex = $("#f-explica"); ex.hidden = !G.pp; if(G.pp) ex.innerHTML = explicarPP(res);
+  SON.fin(res[0].j === yo());
   cerrarHoja(); $("#v-juego").hidden = true; $("#v-fin").hidden = false; document.body.classList.remove("jr-jugando"); window.scrollTo({top:0, behavior:"smooth"});
 }
 
@@ -942,7 +947,7 @@ function revisar(t, compra, n, modo){
 function operar(t, compra, n, modo){
   const r = revisar(t, compra, n, modo); if(!r.ok) return r;
   if(G.online){ enviar({op:"operar", t, compra, q:r.q}); return {ok:true, txt:"⏳ Enviando la orden…"}; }
-  const a = acc(t), hecho = compra ? comprar(yo(), a, r.q) : vender(yo(), a, r.q);
+  const a = acc(t), hecho = compra ? comprar(yo(), a, r.q) : vender(yo(), a, r.q); if(hecho) SON.caja();
   anotar(`${compra?"Compraste":"Vendiste"} <b>${fmt(hecho,0)} ${a.t}</b> a ${px2(a.px)} (${pesos(hecho*a.px)}).`);
   return {ok:true, txt:`✓ ${compra?"Compraste":"Vendiste"} ${fmt(hecho,0)} ${a.t} a ${px2(a.px)}.`};
 }
@@ -1030,6 +1035,33 @@ $("#b-cau").onclick = () => {
 // ================= multijugador en vivo (servidor de Cloudflare) =================
 const SRV = "https://larueda.brandoniagustin-419.workers.dev";
 const guardado = (k, v) => { try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k, v); }catch(e){ return null; } };
+// ---------- sonido: todo sintetizado con Web Audio (sin archivos); se puede silenciar y se recuerda
+const SON = (() => {
+  let ctx = null, on = guardado("larueda_sonido") !== "0";
+  const ac = () => { if(!ctx){ try{ ctx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return null; } } if(ctx.state==="suspended") ctx.resume(); return ctx; };
+  const tono = (f, dur, tipo="sine", vol=.12, cuando=0, f2) => { if(!on) return; const c = ac(); if(!c) return;
+    const t = c.currentTime + cuando, o = c.createOscillator(), g = c.createGain();
+    o.type = tipo; o.frequency.setValueAtTime(f, t); if(f2) o.frequency.exponentialRampToValueAtTime(f2, t+dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t+0.008); g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
+    o.connect(g).connect(c.destination); o.start(t); o.stop(t+dur+0.03); };
+  const clac = (vol=.09) => { if(!on) return; const c = ac(); if(!c) return;   // la paleta de la pizarra
+    const n = Math.floor(c.sampleRate*0.02), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0);
+    for(let i=0;i<n;i++) d[i] = (Math.random()*2-1) * Math.pow(1-i/n, 3);
+    const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    f.type = "bandpass"; f.frequency.value = 1800 + Math.random()*900; f.Q.value = 1.2; g.gain.value = vol;
+    s.buffer = b; s.connect(f).connect(g).connect(c.destination); s.start(); };
+  return {
+    get on(){ return on; }, poner(v){ on = v; guardado("larueda_sonido", v ? "1" : "0"); if(v) tono(880, .12, "sine", .1); },
+    flap: () => clac(),
+    tic: () => tono(1400, .025, "square", .025),
+    sube: () => [523, 659, 784].forEach((f,i) => tono(f, .18, "triangle", .13, i*.09)),
+    baja: () => [440, 349, 262].forEach((f,i) => tono(f, .2, "triangle", .13, i*.1)),
+    evento: () => { tono(660, .5, "sine", .12); tono(990, .4, "sine", .06, .05); },
+    caja: () => { tono(1568, .07, "sine", .1); tono(2093, .16, "sine", .1, .06); },
+    fin: (gano) => gano ? [523, 659, 784, 1047].forEach((f,i) => tono(f, i===3 ? .5 : .2, "triangle", .14, i*.13))
+                        : [392, 494, 587].forEach((f,i) => tono(f, .35, "triangle", .11, i*.15)),
+  };
+})();
 const MI_ID = guardado("larueda_id") || (() => { const id = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2)+Date.now()); guardado("larueda_id", id); return id; })();
 let WS = null, SALA = null, V = null, SALIO = false, REINT = 0, ANIM = false, PEND = null, SKEW = 0, PING = null, TIMER_SALAS = null;
 const nombreJ = () => ($("#nombre").value || "Jugador").trim().slice(0,16);
@@ -1132,6 +1164,7 @@ function finalRed(v){
   $("#f-cart-tit").textContent = "Tu cartera: precio del juego contra el cierre real"; document.querySelectorAll("#v-fin .f-juego").forEach(x => x.hidden = false);
   $("#f-movs").innerHTML = F.movs.map(a=>`<span>${a.t} <b class="${cls(a.mov)}">${pct(a.mov)}</b></span>`).join("");
   $("#v-juego").hidden = true; $("#v-sala").hidden = true; $("#v-inicio").hidden = true; $("#v-fin").hidden = false; document.body.classList.remove("jr-jugando"); window.scrollTo({top:0, behavior:"smooth"});
+  SON.fin(F.ranking.length && F.ranking[0].nombre === mio);
   SALIO = true; setTimeout(()=>{ if(WS){ try{ WS.close(); }catch(e){} } }, 1000);
 }
 
@@ -1304,6 +1337,8 @@ function mostrarGuia(){
 $("#pp-gsig").onclick = () => { GP++; mostrarGuia(); };
 $("#pp-gsalta").onclick = () => { GP = -1; mostrarGuia(); };
 $("#b-pp").onclick = () => { PP = true; nuevaPartida(); };
+const pintarSon = () => { const b = $("#b-son"); if(b){ b.textContent = SON.on ? "🔊" : "🔇"; b.title = SON.on ? "Silenciar el juego" : "Activar el sonido"; } };
+$("#b-son").onclick = () => { SON.poner(!SON.on); pintarSon(); }; pintarSon();
 $("#b-jugar").addEventListener("click", () => { PP = false; }, true);
 })();
 
