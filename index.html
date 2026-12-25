@@ -444,6 +444,24 @@ main:not(.jr-pp) #pp-acc{display:none}
 
 .jr-son{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:14px;line-height:1.4;cursor:pointer;color:var(--txt)}
 .jr-son:hover{border-color:var(--acc)}
+
+/* Principiante (contra bots) en celular: misma disposición que Primeros pasos */
+.pp-otra{display:block;margin:6px auto 0}
+@media (max-width:760px){
+  main.jr:not(.jr-pp) .jr-escena{position:static;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"piz chips" "piz disp" "ev ev" "dec dec";gap:8px 10px;align-items:center}
+  main.jr:not(.jr-pp) .jr-escena .jr-piz{grid-area:piz} main.jr:not(.jr-pp) .jr-centro{display:contents}
+  main.jr:not(.jr-pp) .jr-chips{grid-area:chips;justify-content:center} main.jr:not(.jr-pp) #disp{grid-area:disp}
+  main.jr:not(.jr-pp) #g-evento{grid-area:ev;max-width:none;font-size:14px;line-height:1.4}
+  main.jr:not(.jr-pp) #g-evento small{display:block}
+  main.jr:not(.jr-pp) #pp-dec{grid-area:dec;max-width:none}
+  main.jr:not(.jr-pp) .jr-barra{position:fixed;left:0;right:0;bottom:calc(56px + env(safe-area-inset-bottom));z-index:790;background:var(--bg);border-top:1px solid var(--line);padding:8px 12px;margin:0;gap:10px;align-items:center}
+  main.jr:not(.jr-pp) .jr-barra>div:nth-child(2){display:block} main.jr:not(.jr-pp) .jr-barra b{font-size:14px;display:block} main.jr:not(.jr-pp) .jr-barra small{font-size:11px}
+  main.jr:not(.jr-pp) .jr-barra .jr-lbl{font-size:9px}
+  main.jr:not(.jr-pp) .jr-barra #b-listo{padding:12px 8px;font-size:14px;white-space:nowrap}
+  main.jr:not(.jr-pp) .jr-juego{padding-bottom:140px}
+  main.jr:not(.jr-pp) .jr-opmsg:empty{display:none}
+  main.jr:not(.jr-pp) .jr-chips span:nth-child(2){display:none}   /* el reloj de la tanda ya se ve en el botón */
+}
 </style>
 </head>
 <body>
@@ -503,7 +521,7 @@ main:not(.jr-pp) #pp-acc{display:none}
     <div class="jr-ini" id="ini-solo" hidden>
       <div class="jr-campo"><span>Tu cartera inicial</span>
         <div class="jr-modo jr-ini-modo" id="modo-ini"><button data-m="azar" class="on">🎲 Al azar</button><button data-m="propia">🛠️ La armo yo</button></div></div>
-      <div class="jr-campo"><span>Eventos</span>
+      <div class="jr-campo" hidden><span>Eventos</span>
         <div class="jr-modo jr-ini-modo" id="modo-ev"><button data-m="si" class="on">📣 Con eventos</button><button data-m="no">Sin eventos</button></div></div>
       <label class="jr-campo"><span>Duración de cada tanda</span><select id="dur"><option value="45">45 segundos</option><option value="60" selected>1 minuto</option><option value="90">1 minuto y medio</option><option value="120">2 minutos</option></select></label>
       <button class="jr-btn jr-prim" id="b-jugar">🎲 Jugar contra 3 bots</button>
@@ -679,7 +697,7 @@ async function nuevaPartida(){
   try{
     const base = await historia("GGAL"), fechas = [...base.keys()].sort();
     let intentos = 0, lista = [], D, A, mejor = null;
-    while(intentos++ < (PP ? 14 : 6)){
+    while(intentos++ < (PP ? 14 : 10)){
       const i = 1 + azar(fechas.length-1); D = fechas[i]; A = fechas[i-1]; lista = [];
       for(const t of (PP ? PP_ACC : mezclar(Object.keys(PANEL)))){
         if(lista.length >= (PP ? PP_ACC.length : N_ACCIONES)) break;
@@ -688,17 +706,16 @@ async function nuevaPartida(){
         const mov = (d.c/a.c-1)*100; if(Math.abs(mov) > 35) continue;   // descarta datos raros (splits, errores)
         lista.push({t, nom:PANEL[t], ant:a.c, cie:d.c, mov, px:a.c, juego:0, veces:0});
       }
-      if(!PP){ if(lista.length >= 8) break; continue; }
-      // Primeros pasos: se busca un día con movimiento, para que los giros (que son los movimientos reales) no queden chatos
-      const mueve = lista.length >= 4 ? lista.reduce((s,x)=>s+Math.abs(x.mov),0)/lista.length : -1;
+      // se busca un día con movimiento, para que los giros (que son los movimientos reales) no queden chatos
+      const mueve = lista.length >= (PP ? 4 : 8) ? lista.reduce((s,x)=>s+Math.abs(x.mov),0)/lista.length : -1;
       if(!mejor || mueve > mejor.mueve) mejor = {mueve, lista, D, A};
       if(mueve >= 1.5) break;
     }
-    if(PP && mejor) ({lista, D, A} = mejor);
+    if(mejor && mejor.mueve >= 0) ({lista, D, A} = mejor);
     const cau = NIVEL.caucion ? await tasaCaucion(D) : {dia:null, ayer:null};
     if(PP && lista.length < 4) throw new Error("pocas acciones");
     G = {D, A, acc:lista, cau, giro:0, fase:"ruleta", log:[], ultima:null, pp:PP, giros: PP ? PP_GIROS : N_GIROS};
-    if(PP) G.plan = planPP(lista);
+    G.plan = planPP(lista, G.giros);   // contra bots, los giros son el día real en pedacitos (el multijugador todavía no)
     document.querySelector("main.jr").classList.toggle("jr-pp", PP); $("#pp-dec").hidden = true;
     const nombre = ($("#nombre").value || "Jugador").trim().slice(0,16);
     G.jug = [nombre, ...BOTS].map((n,k) => cartera(n, k>0, k===0 && (PP || INICIO==="propia")));
@@ -748,13 +765,19 @@ function sortearPizarra(t, nom){
     }, 60);
   });
 }
+// al girar, la pantalla sube hasta la pizarra para ver el sorteo (si ya está a la vista, no se mueve)
+function verEscena(){
+  const e = $(".jr-escena"); if(!e) return;
+  const nav = document.querySelector(".nav, nav, header"), alto = nav ? Math.min(nav.getBoundingClientRect().height, 80) : 50, r = e.getBoundingClientRect();
+  if(r.top < alto || r.top > innerHeight*0.35) window.scrollTo({top: Math.max(0, scrollY + r.top - alto - 8), behavior:"smooth"});
+}
 async function girar(){
   if(!G) return;
-  G.fase = "ruleta"; $("#b-listo").disabled = true; $("#pp-dec").hidden = true;
+  G.fase = "ruleta"; $("#b-listo").disabled = true; $("#pp-dec").hidden = true; verEscena();
   resolverCauciones();
   G.acc.forEach(x => x.susp = false); msg("");
-  const paso = G.pp ? G.plan[G.giro] : null;
-  const a = paso ? acc(paso.t) : G.acc[azar(G.acc.length)], evento = !G.pp && EVENTOS && G.giro>0 && (G.eventos||0) < MAX_EVENTOS && G.ultEv !== G.giro && Math.random() < P_EVENTO;
+  const paso = G.plan ? G.plan[G.giro] : null;
+  const a = paso ? acc(paso.t) : G.acc[azar(G.acc.length)], evento = !G.plan && EVENTOS && G.giro>0 && (G.eventos||0) < MAX_EVENTOS && G.ultEv !== G.giro && Math.random() < P_EVENTO;
   const v = paso ? paso.v : PCTS[azar(PCTS.length)];
   G.sorteada = null; marcarSorteada();
   $("#g-evento").innerHTML = "🔤 Sorteando la acción…";
@@ -783,7 +806,7 @@ async function girar(){
     a.px = paso && paso.ultimo ? a.cie : a.px*(1+v/100); a.juego = (a.px/a.ant-1)*100;   // en Primeros pasos el último giro de cada acción la deja en el cierre real
     $("#g-evento").innerHTML = `🎲 <b class="${cls(v)}">${a.nom} ${v>0?"+":""}${v}%</b><br><small>${quien.length ? "Le pega a: "+quien.map(j=>j.nombre).join(", ") : "Nadie la tiene"}</small>`;
     anotar(`Giro ${G.giro}: <b>${a.nom} (${a.t}) ${v>0?"+":""}${v}%</b> → ${px2(a.px)}${a.veces>1?` (salió ${a.veces} veces)`:""}.`);
-    if(G.pp) $("#g-evento").innerHTML = relatorPP(a, v, antesPP);
+    if(G.plan) $("#g-evento").innerHTML = relatorPP(a, v, antesPP);
   }
   pintar(); tanda();
 }
@@ -833,14 +856,15 @@ function previa(){
   const tic = () => { el.textContent = `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`; el.classList.toggle("urge", s<=10); if(s--<=0) arrancar(); };
   clearInterval(reloj); tic(); reloj = setInterval(tic, 1000);
 }
-function arrancar(){ if(!G || G.fase!=="previa") return; clearInterval(reloj); $("#g-reloj").textContent = "—"; $("#b-listo").textContent = "Listo, siguiente giro ▸"; girar(); }
+function arrancar(){ if(!G || G.fase!=="previa") return; clearInterval(reloj); $("#g-reloj").textContent = "—"; $("#b-listo").textContent = G.pp ? "🎲 Siguiente giro" : "Listo, siguiente giro ▸"; girar(); }
 
 // ---------- tandas
 function tanda(){
-  G.fase = "tanda"; $("#b-listo").disabled = false; $("#b-listo").textContent = "Listo, siguiente giro ▸";
+  G.fase = "tanda"; $("#b-listo").disabled = false; $("#b-listo").textContent = "Listo, siguiente giro ▸"; if(!G.online) pintarDec();
   if(G.pp){ clearInterval(reloj); $("#b-listo").textContent = G.giro >= G.giros ? "🏁 Ver el resultado" : "🎲 Siguiente giro"; pintarPP(); return; }
   let s = +$("#dur").value || 60; const el = $("#g-reloj");
-  const tic = () => { el.textContent = `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`; el.classList.toggle("urge", s<=10); if(s--<=0) finTanda(); };
+  const tic = () => { const t = `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`; el.textContent = t; el.classList.toggle("urge", s<=10);
+    if(!G.online) $("#b-listo").textContent = `⏱ ${t} · Listo ▸`; if(s--<=0) finTanda(); };
   clearInterval(reloj); tic(); reloj = setInterval(tic, 1000);
 }
 function finTanda(){
@@ -908,6 +932,7 @@ function pintar(){
   $("#g-rank").innerHTML = R.map((x,i)=>`<div class="fila-r ${x.j===y?"yo":""}"><span>${i+1}. ${x.j.nombre}</span><span class="${cls(x.v-CAPITAL)}">${pct((x.v/CAPITAL-1)*100)}</span></div>`).join("");
   $("#g-log").innerHTML = G.log.map(l=>`<div>${l}</div>`).join("");
   if(G.pp) pintarPP();
+  pintarDec();
 }
 function anotar(t){ G.log.push(t); }
 
@@ -920,12 +945,12 @@ function final(){
   $("#f-rank").innerHTML = res.map((x,i)=>`<div class="fila-r ${x.j===yo()?"yo":""}"><span>${["🥇","🥈","🥉"][i]||(i+1)+"."}</span><span><b>${x.j.nombre}</b>${x.j.cauRes||x.j.divs?`<small>${[x.j.divs?`Dividendos: +${pesos(x.j.divs)}`:"", x.j.cauRes?`Caución: +${pesos(x.j.cauRes)}`:""].filter(Boolean).join(" · ")}</small>`:""}</span><span>${pesos(x.v)}</span><b class="${cls(x.v-CAPITAL)}">${pct((x.v/CAPITAL-1)*100)}</b></div>`).join("");
   const y = yo();
   $("#f-cart").innerHTML = G.acc.filter(a=>(y.pos[a.t]||0)>0).map(a => { const q = y.pos[a.t], pm = (y.costo[a.t]||0)/q, r = q*(a.cie-pm);
-    return `<tr><td><b>${a.t}</b><small>${a.nom}</small></td><td>${fmt(q,0)}</td><td>${px2(pm)}</td>${G.pp?"":`<td>${px2(a.px)}</td>`}<td><b>${px2(a.cie)}</b></td><td><b class="${cls(r)}">${r>=0?"+":""}${pesos(r)}</b></td></tr>`; }).join("")
-    || `<tr><td colspan="${G.pp?5:6}" class="vacio">Terminaste sin acciones: todo en pesos.</td></tr>`;
-  $("#f-cart-tit").textContent = G.pp ? "Tu cartera al cierre real" : "Tu cartera: precio del juego contra el cierre real";
-  document.querySelectorAll("#v-fin .f-juego").forEach(x => x.hidden = !!G.pp);
+    return `<tr><td><b>${a.t}</b><small>${a.nom}</small></td><td>${fmt(q,0)}</td><td>${px2(pm)}</td>${G.plan?"":`<td>${px2(a.px)}</td>`}<td><b>${px2(a.cie)}</b></td><td><b class="${cls(r)}">${r>=0?"+":""}${pesos(r)}</b></td></tr>`; }).join("")
+    || `<tr><td colspan="${G.plan?5:6}" class="vacio">Terminaste sin acciones: todo en pesos.</td></tr>`;
+  $("#f-cart-tit").textContent = G.plan ? "Tu cartera al cierre real" : "Tu cartera: precio del juego contra el cierre real";
+  document.querySelectorAll("#v-fin .f-juego").forEach(x => x.hidden = !!G.plan);
   $("#f-movs").innerHTML = [...G.acc].sort((a,b)=>b.mov-a.mov).map(a=>`<span>${a.t} <b class="${cls(a.mov)}">${pct(a.mov)}</b></span>`).join("");
-  const ex = $("#f-explica"); ex.hidden = !G.pp; if(G.pp) ex.innerHTML = explicarPP(res);
+  const ex = $("#f-explica"); ex.hidden = !G.plan; if(G.plan) ex.innerHTML = explicarPP(res);
   SON.fin(res[0].j === yo());
   cerrarHoja(); $("#v-juego").hidden = true; $("#v-fin").hidden = false; document.body.classList.remove("jr-jugando"); window.scrollTo({top:0, behavior:"smooth"});
 }
@@ -1126,7 +1151,7 @@ function cargar(v, nueva){
   if(v.fase==="previa") $("#g-evento").innerHTML = "👀 <b>Mirá tu cartera</b><br><small>" + (v.opciones.inicio==="propia" ? "Armala comprando al precio de cierre del día anterior." : "Podés comprar y vender al precio de cierre del día anterior.") + " Cuando todos estén listos arranca la rueda; si no, arranca sola.</small>";
 }
 async function animar(v){
-  ANIM = true; cerrarHoja(); clearInterval(reloj); $("#g-reloj").textContent = "—"; $("#b-listo").disabled = true; msg("");
+  ANIM = true; cerrarHoja(); verEscena(); clearInterval(reloj); $("#g-reloj").textContent = "—"; $("#b-listo").disabled = true; msg("");
   G.sorteada = null; marcarSorteada(); $("#g-evento").innerHTML = "🔤 Sorteando la acción…";
   const u = v.ultimo;
   try{ await sortearPizarra(u.t, u.nom); G.sorteada = u.t; marcarSorteada(); $("#g-evento").innerHTML = `🎯 <b>${u.nom}</b>…`; await correrDisplay(u.tipo==="pct" ? u.pct : null); }catch(e){}
@@ -1233,7 +1258,7 @@ function tipoJuego(m){
   clearInterval(TIMER_SALAS);
   if(m==="red"){ listarSalas(); TIMER_SALAS = setInterval(listarSalas, 15000); estadoIni("Jugá en vivo con amigos o con quien esté conectado. Cada uno juega desde su celu o su compu."); }
   else if(m==="pp") estadoIni("El nivel más simple, para aprender jugando.");
-  else estadoIni("12 acciones, 12 giros y eventos. Jugás contra 3 bots en tu navegador.");
+  else estadoIni("12 acciones y 12 giros con los movimientos reales de un día. Jugás contra 3 bots en tu navegador.");
 }
 $("#tipo").addEventListener("click", e => { const b = e.target.closest("button"); if(b) tipoJuego(b.dataset.m); });
 // arranque: nombre guardado y link de invitación (?sala=CODIGO)
@@ -1245,19 +1270,21 @@ $("#tipo").addEventListener("click", e => { const b = e.target.closest("button")
 })();
 
 // ================= Primeros pasos =================
-function pintarPP(){
-  const y = yo(), abierta = puedeOperar();
-  const tarjeta = a => { const q = y.pos[a.t]||0, val = q*a.px, res = resultado(y,a);
+function tarjetaPP(a){
+  const y = yo(), abierta = puedeOperar(); { const q = y.pos[a.t]||0, val = q*a.px, res = resultado(y,a);
     return `<div class="pp-card${G.sorteada===a.t?" sorteada":""}" data-t="${a.t}"><div class="pp-nom">${a.nom}<small>${a.t}</small></div>
       <div class="pp-px">${px2(a.px)}${a.veces?`<small class="${cls(a.juego)}">${pct(a.juego)}</small>`:""}</div>
       <div class="pp-ten">${q ? `Tenés <b>${pesos(val)}</b> acá<br><span class="${cls(res)}">${Math.abs(res)<1 ? "Sin cambios todavía" : (res>0?"Venís ganando ":"Venís perdiendo ") + pesos(Math.abs(res))}</span>` : (invertido(y,a) ? `Ya la vendiste: <span class="${cls(res)}">${res>=0?"ganaste":"perdiste"} ${pesos(Math.abs(res))}</span>` : "No tenés esta acción")}</div>
-      <div class="pp-bots"><button class="jr-btn c" data-pp="1" ${abierta && y.pesos>=a.px?"":"disabled"}>+ $ 1 M</button><button class="jr-btn c" data-pp="3" ${abierta && y.pesos>=a.px?"":"disabled"}>+ $ 3 M</button><button class="jr-btn v" data-pp="m" ${abierta && q>=2?"":"disabled"}>Vender la mitad</button><button class="jr-btn v" data-pp="v" ${abierta && q?"":"disabled"}>Vender todo</button></div></div>`; };
-  $("#pp-acc").innerHTML = G.acc.map(tarjeta).join("");
-  // después de cada giro, el panel para decidir sobre la acción que salió aparece ahí mismo, sin bajar a buscarla
-  const s = G.fase==="tanda" && G.sorteada && acc(G.sorteada), dec = $("#pp-dec");
-  dec.hidden = !s; dec.innerHTML = s ? `<div class="pp-dec-tit">¿Qué hacés con ${s.nom}?</div>${tarjeta(s)}` : "";
+      <div class="pp-bots"><button class="jr-btn c" data-pp="1" ${abierta && y.pesos>=a.px?"":"disabled"}>+ $ 1 M</button><button class="jr-btn c" data-pp="3" ${abierta && y.pesos>=a.px?"":"disabled"}>+ $ 3 M</button><button class="jr-btn v" data-pp="m" ${abierta && q>=2?"":"disabled"}>Vender la mitad</button><button class="jr-btn v" data-pp="v" ${abierta && q?"":"disabled"}>Vender todo</button></div></div>`; }
 }
-const clickPP = e => { const b = e.target.closest("button[data-pp]"); if(!b || !G || !puedeOperar()) return;
+function pintarPP(){ $("#pp-acc").innerHTML = G.acc.map(tarjetaPP).join(""); }
+// después de cada giro, el panel para decidir sobre la acción que salió aparece ahí mismo, sin bajar a buscarla
+function pintarDec(){
+  const s = !G.online && G.fase==="tanda" && G.sorteada && acc(G.sorteada), dec = $("#pp-dec");
+  dec.hidden = !s; dec.innerHTML = s ? `<div class="pp-dec-tit">¿Qué hacés con ${s.nom}?</div>${tarjetaPP(s)}${G.pp ? "" : `<button class="jr-btn jr-mini pp-otra" data-hoja="${s.t}">Otra cantidad…</button>`}` : "";
+}
+const clickPP = e => { const h = e.target.closest("button[data-hoja]"); if(h && G && puedeOperar()) return abrirHoja(h.dataset.hoja);
+  const b = e.target.closest("button[data-pp]"); if(!b || !G || !puedeOperar()) return;
   const t = b.closest(".pp-card").dataset.t, y = yo(), a = acc(t);
   let r;
   if(b.dataset.pp==="v") r = operar(t, false, 0, "vn");
@@ -1268,8 +1295,8 @@ const clickPP = e => { const b = e.target.closest("button[data-pp]"); if(!b || !
 $("#pp-acc").addEventListener("click", clickPP); $("#pp-dec").addEventListener("click", clickPP);
 // Primeros pasos: los giros son el día real en pedacitos. Cada acción sale al menos una vez y una sale dos (ida y vuelta);
 // sus giros suman exactamente lo que hizo ese día, así que el último precio del juego es el cierre real.
-function planPP(L){
-  const ts = L.map(a=>a.t), extra = Array.from({length: Math.max(0, PP_GIROS - ts.length)}, () => ts[azar(ts.length)]);
+function planPP(L, n = PP_GIROS){
+  const ts = L.map(a=>a.t), extra = Array.from({length: Math.max(0, n - ts.length)}, () => ts[azar(ts.length)]);
   let seq, k = 0; do { seq = mezclar([...ts, ...extra]); } while(k++ < 50 && seq.some((t,i)=>i && seq[i-1]===t));
   const pasos = {};
   L.forEach(a => { const n = seq.filter(t=>t===a.t).length, R = a.cie/a.ant, p = [];
@@ -1283,7 +1310,7 @@ function relatorPP(a, v, antes){
   t += antes>0 ? `Tenías ${pesos(antes)} en ${a.nom}, así que <strong class="${cls(v)}">${sube?"ganaste":"perdiste"} ${pesos(Math.abs(dif))}</strong>.`
      : vendida ? (sube ? `Ya la habías vendido: <strong>te perdiste esta suba</strong>.` : `Ya la habías vendido: <strong class="up">te salvaste de esta baja</strong>.`)
      : `No tenías ${a.nom}, así que este movimiento no te tocó.`;
-  return t + `<small class="pp-tip">💡 ${consejoPP(a, v, antes)}</small>`;
+  return G.pp ? t + `<small class="pp-tip">💡 ${consejoPP(a, v, antes)}</small>` : t;
 }
 function consejoPP(a, v, antes){
   const y = yo(), tot = valor(y), enPesos = y.pesos/tot, tengo = G.acc.filter(x=>(y.pos[x.t]||0)>0).length, usados = G.tips || (G.tips = new Set());
@@ -1314,7 +1341,7 @@ function explicarPP(res){
   const m = [...G.acc].sort((p,q)=>q.mov-p.mov);
   const dia = suben===n ? "Fue un día de suba: las " + n + " acciones cerraron en alza." : suben===0 ? "Fue un día de baja: las " + n + " acciones cerraron en rojo." : `Fue un día mixto: ${suben} de las ${n} acciones subieron.`;
   F.push(`${dia} En la realidad, ${m[0].mov>0?"la que más subió":"la que menos cayó"} fue <b>${m[0].nom}</b> (<span class="${cls(m[0].mov)}">${pct(m[0].mov)}</span>) y ${m.at(-1).mov<0?"la que más cayó":"la que menos subió"}, <b>${m.at(-1).nom}</b> (<span class="${cls(m.at(-1).mov)}">${pct(m.at(-1).mov)}</span>).`);
-  F.push(`¿Le agarraste la mano? Probá el nivel <b>Principiante</b>: más acciones, más giros y algún que otro evento.`);
+  F.push(G.pp ? `¿Le agarraste la mano? Probá el nivel <b>Principiante</b>: más acciones, más giros y cantidades a tu gusto.` : `¿Te animás a más? Jugá en vivo <b>con otros jugadores</b>.`);
   return F.map(x=>`<p>${x}</p>`).join("");
 }
 // guía la primera vez: cartelitos que marcan la pantalla
