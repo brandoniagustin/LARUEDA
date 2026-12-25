@@ -418,7 +418,7 @@ main:not(.jr-pp) #pp-acc{display:none}
 </head>
 <body>
 <div class="acab">
-  <div class="acab-tit"><h1 class="acab-h"><span class="t-k">Mercado Argy</span><span class="t-m">LA RUEDA</span><span class="t-s">EL JUEGO DE LA BOLSA · NIVEL PRINCIPIANTE</span></h1><i class="acab-bandera"><b></b><b></b><b></b></i><p class="leyenda-autor">Juego con datos reales de mercado. No constituye una recomendación de inversión. · <span>Autor: @brandoniagustin</span></p></div>
+  <div class="acab-tit"><h1 class="acab-h"><span class="t-k">Mercado Argy</span><span class="t-m">LA RUEDA</span><span class="t-s">EL JUEGO DE LA BOLSA · <span id="t-nivel">NIVEL PRINCIPIANTE</span></span></h1><i class="acab-bandera"><b></b><b></b><b></b></i><p class="leyenda-autor">Juego con datos reales de mercado. No constituye una recomendación de inversión. · <span>Autor: @brandoniagustin</span></p></div>
   <div class="acab-der"><span class="cab-pill"><span class="cab-dot"></span><span>PROTOTIPO</span></span><span>Versión de prueba</span><span hidden><span id="cab-pill"></span><span id="cab-pilltxt"></span><b id="cab-tick"></b></span></div>
 </div>
 
@@ -437,7 +437,7 @@ main:not(.jr-pp) #pp-acc{display:none}
       </div>
       <div class="jr-paso">
         <svg viewBox="0 0 240 150" aria-hidden="true"><rect x="10" y="40" width="34" height="50" rx="5" class="i-flap"/><rect x="48" y="40" width="34" height="50" rx="5" class="i-flap"/><rect x="86" y="40" width="34" height="50" rx="5" class="i-flap"/><rect x="124" y="40" width="34" height="50" rx="5" class="i-flap"/><line x1="10" y1="65" x2="158" y2="65" class="i-raya"/><text x="27" y="77" text-anchor="middle" class="i-letra">G</text><text x="65" y="77" text-anchor="middle" class="i-letra">G</text><text x="103" y="77" text-anchor="middle" class="i-letra">A</text><text x="141" y="77" text-anchor="middle" class="i-letra">L</text><text x="84" y="110" text-anchor="middle" class="i-txt">Galicia</text><rect x="168" y="44" width="64" height="42" rx="9" class="i-upbg"/><text x="200" y="72" text-anchor="middle" class="i-num" style="font-size:22px">+5%</text></svg>
-        <div><b>3 · La pizarra sortea una acción y corre el número</b><p>Arrancás cuando quieras: tocás <b>Arrancar la rueda</b> (o arranca sola a los 2 minutos). Las letras de la pizarra giran hasta formar una acción una acción y el número que titila en verde y rojo se frena en cuánto se mueve, de −10% a +10%. Le pega a todos los que la tienen. Una acción puede salir varias veces.</p></div>
+        <div><b>3 · La pizarra sortea una acción y corre el número</b><p>Arrancás cuando quieras: tocás <b>Arrancar la rueda</b> (o arranca sola a los 2 minutos). Las letras de la pizarra giran hasta formar una acción y el número que titila en verde y rojo se frena en cuánto se mueve, de −10% a +10%. Le pega a todos los que la tienen. Una acción puede salir varias veces.</p></div>
       </div>
       <div class="jr-paso">
         <svg viewBox="0 0 240 150" aria-hidden="true"><rect x="40" y="34" width="160" height="44" rx="10" class="i-accbg"/><text x="120" y="63" text-anchor="middle" class="i-ev">📣 EVENTO</text><rect x="22" y="92" width="94" height="38" rx="9" class="i-card"/><text x="69" y="116" text-anchor="middle" class="i-txt">💰 Dividendos</text><rect x="124" y="92" width="94" height="38" rx="9" class="i-card"/><text x="171" y="116" text-anchor="middle" class="i-txt">⛔ Suspensión</text></svg>
@@ -570,8 +570,8 @@ main:not(.jr-pp) #pp-acc{display:none}
     <div class="jr-revela" id="f-dia"></div>
     <div class="pp-explica" id="f-explica" hidden></div>
     <div id="f-rank"></div>
-    <div class="jr-subt">Tu cartera: precio del juego contra el cierre real</div>
-    <div class="jr-tabla"><table><thead><tr><th>Acción</th><th>Tenés (VN)</th><th>Precio prom.</th><th>Último precio del juego</th><th>Cierre real</th><th>Resultado real</th></tr></thead><tbody id="f-cart"></tbody></table></div>
+    <div class="jr-subt" id="f-cart-tit">Tu cartera: precio del juego contra el cierre real</div>
+    <div class="jr-tabla"><table><thead><tr><th>Acción</th><th>Tenés (VN)</th><th>Precio prom.</th><th class="f-juego">Último precio del juego</th><th>Cierre real</th><th>Resultado real</th></tr></thead><tbody id="f-cart"></tbody></table></div>
     <div class="jr-subt">Cómo se movió de verdad cada acción ese día</div>
     <div class="jr-movs" id="f-movs"></div>
     <button class="jr-btn jr-prim" id="b-otra">🎲 Jugar otra</button>
@@ -614,7 +614,7 @@ const PP_TIPS = ["Las acciones suben y bajan todos los días, y nadie sabe cuál
   "Si una acción ya subió bastante, podés vender una parte para <strong>asegurar la ganancia</strong>.",
   "Quedarte en pesos también es una decisión: no ganás si las acciones suben, pero tampoco perdés si bajan.",
   "Mientras no vendas, lo que ganás o perdés es una ganancia <strong>\"en papel\"</strong>: se concreta cuando vendés.",
-  "Al final todo se valúa al <strong>precio real de cierre</strong> de ese día, que puede ser distinto al último precio del juego."];
+  "Los movimientos son los <strong>reales de ese día</strong>, en pedacitos: cuando una acción termina de salir, queda en su precio de cierre de verdad."];
 let PP = false;   // pocos y espaciados: como mucho 2 por partida y nunca en giros seguidos
 
 const hist = {};
@@ -647,8 +647,8 @@ async function nuevaPartida(){
   $("#b-jugar").disabled = true; $("#ini-estado").textContent = "Sorteando la rueda y bajando precios reales…";
   try{
     const base = await historia("GGAL"), fechas = [...base.keys()].sort();
-    let intentos = 0, lista = [], D, A;
-    while(intentos++ < 6){
+    let intentos = 0, lista = [], D, A, mejor = null;
+    while(intentos++ < (PP ? 14 : 6)){
       const i = 1 + azar(fechas.length-1); D = fechas[i]; A = fechas[i-1]; lista = [];
       for(const t of (PP ? PP_ACC : mezclar(Object.keys(PANEL)))){
         if(lista.length >= (PP ? PP_ACC.length : N_ACCIONES)) break;
@@ -657,11 +657,17 @@ async function nuevaPartida(){
         const mov = (d.c/a.c-1)*100; if(Math.abs(mov) > 35) continue;   // descarta datos raros (splits, errores)
         lista.push({t, nom:PANEL[t], ant:a.c, cie:d.c, mov, px:a.c, juego:0, veces:0});
       }
-      if(lista.length >= (PP ? PP_ACC.length : 8)) break;
+      if(!PP){ if(lista.length >= 8) break; continue; }
+      // Primeros pasos: se busca un día con movimiento, para que los giros (que son los movimientos reales) no queden chatos
+      const mueve = lista.length >= 4 ? lista.reduce((s,x)=>s+Math.abs(x.mov),0)/lista.length : -1;
+      if(!mejor || mueve > mejor.mueve) mejor = {mueve, lista, D, A};
+      if(mueve >= 1.5) break;
     }
+    if(PP && mejor) ({lista, D, A} = mejor);
     const cau = NIVEL.caucion ? await tasaCaucion(D) : {dia:null, ayer:null};
     if(PP && lista.length < 4) throw new Error("pocas acciones");
     G = {D, A, acc:lista, cau, giro:0, fase:"ruleta", log:[], ultima:null, pp:PP, giros: PP ? PP_GIROS : N_GIROS};
+    if(PP) G.plan = planPP(lista);
     document.querySelector("main.jr").classList.toggle("jr-pp", PP);
     const nombre = ($("#nombre").value || "Jugador").trim().slice(0,16);
     G.jug = [nombre, ...BOTS].map((n,k) => cartera(n, k>0, k===0 && (PP || INICIO==="propia")));
@@ -715,7 +721,9 @@ async function girar(){
   G.fase = "ruleta"; $("#b-listo").disabled = true;
   resolverCauciones();
   G.acc.forEach(x => x.susp = false); msg("");
-  const ia = azar(G.acc.length), a = G.acc[ia], evento = !G.pp && EVENTOS && G.giro>0 && (G.eventos||0) < MAX_EVENTOS && G.ultEv !== G.giro && Math.random() < P_EVENTO, v = PCTS[azar(PCTS.length)];
+  const paso = G.pp ? G.plan[G.giro] : null;
+  const a = paso ? acc(paso.t) : G.acc[azar(G.acc.length)], evento = !G.pp && EVENTOS && G.giro>0 && (G.eventos||0) < MAX_EVENTOS && G.ultEv !== G.giro && Math.random() < P_EVENTO;
+  const v = paso ? paso.v : PCTS[azar(PCTS.length)];
   G.sorteada = null; marcarSorteada();
   $("#g-evento").innerHTML = "🔤 Sorteando la acción…";
   await sortearPizarra(a.t, a.nom);
@@ -740,7 +748,7 @@ async function girar(){
       anotar(`Giro ${G.giro}: 📣 <b>${a.nom} suspendida</b>: no opera en esta tanda.`);
     }
   } else {
-    a.px = a.px*(1+v/100); a.juego = (a.px/a.ant-1)*100;
+    a.px = paso && paso.ultimo ? a.cie : a.px*(1+v/100); a.juego = (a.px/a.ant-1)*100;   // en Primeros pasos el último giro de cada acción la deja en el cierre real
     $("#g-evento").innerHTML = `🎲 <b class="${cls(v)}">${a.nom} ${v>0?"+":""}${v}%</b><br><small>${quien.length ? "Le pega a: "+quien.map(j=>j.nombre).join(", ") : "Nadie la tiene"}</small>`;
     anotar(`Giro ${G.giro}: <b>${a.nom} (${a.t}) ${v>0?"+":""}${v}%</b> → ${px2(a.px)}${a.veces>1?` (salió ${a.veces} veces)`:""}.`);
     if(G.pp) $("#g-evento").innerHTML = relatorPP(a, v, antesPP);
@@ -759,7 +767,7 @@ function correrDisplay(fin){
         t *= 1.08; setTimeout(paso, t);
       } else {
         if(fin==null){ d.textContent = "📣 EVENTO"; d.className = "jr-num ev fin"; }
-        else { d.textContent = (fin>0?"+":"−") + Math.abs(fin) + "%"; d.className = "jr-num fin " + (fin>0?"up":"dn"); }
+        else { d.textContent = (fin>0?"+":"−") + (Number.isInteger(fin) ? Math.abs(fin) : fmt(Math.abs(fin),2)) + "%"; d.className = "jr-num fin " + (fin>0?"up":"dn"); }
         setTimeout(res, 700);
       }
     };
@@ -880,8 +888,10 @@ function final(){
   $("#f-rank").innerHTML = res.map((x,i)=>`<div class="fila-r ${x.j===yo()?"yo":""}"><span>${["🥇","🥈","🥉"][i]||(i+1)+"."}</span><span><b>${x.j.nombre}</b>${x.j.cauRes||x.j.divs?`<small>${[x.j.divs?`Dividendos: +${pesos(x.j.divs)}`:"", x.j.cauRes?`Caución: +${pesos(x.j.cauRes)}`:""].filter(Boolean).join(" · ")}</small>`:""}</span><span>${pesos(x.v)}</span><b class="${cls(x.v-CAPITAL)}">${pct((x.v/CAPITAL-1)*100)}</b></div>`).join("");
   const y = yo();
   $("#f-cart").innerHTML = G.acc.filter(a=>(y.pos[a.t]||0)>0).map(a => { const q = y.pos[a.t], pm = (y.costo[a.t]||0)/q, r = q*(a.cie-pm);
-    return `<tr><td><b>${a.t}</b><small>${a.nom}</small></td><td>${fmt(q,0)}</td><td>${px2(pm)}</td><td>${px2(a.px)}</td><td><b>${px2(a.cie)}</b></td><td><b class="${cls(r)}">${r>=0?"+":""}${pesos(r)}</b></td></tr>`; }).join("")
-    || `<tr><td colspan="6" class="vacio">Terminaste sin acciones: todo en pesos.</td></tr>`;
+    return `<tr><td><b>${a.t}</b><small>${a.nom}</small></td><td>${fmt(q,0)}</td><td>${px2(pm)}</td>${G.pp?"":`<td>${px2(a.px)}</td>`}<td><b>${px2(a.cie)}</b></td><td><b class="${cls(r)}">${r>=0?"+":""}${pesos(r)}</b></td></tr>`; }).join("")
+    || `<tr><td colspan="${G.pp?5:6}" class="vacio">Terminaste sin acciones: todo en pesos.</td></tr>`;
+  $("#f-cart-tit").textContent = G.pp ? "Tu cartera al cierre real" : "Tu cartera: precio del juego contra el cierre real";
+  document.querySelectorAll("#v-fin .f-juego").forEach(x => x.hidden = !!G.pp);
   $("#f-movs").innerHTML = [...G.acc].sort((a,b)=>b.mov-a.mov).map(a=>`<span>${a.t} <b class="${cls(a.mov)}">${pct(a.mov)}</b></span>`).join("");
   const ex = $("#f-explica"); ex.hidden = !G.pp; if(G.pp) ex.innerHTML = explicarPP(res);
   cerrarHoja(); $("#v-juego").hidden = true; $("#v-fin").hidden = false; document.body.classList.remove("jr-jugando"); window.scrollTo({top:0, behavior:"smooth"});
@@ -1091,6 +1101,7 @@ function finalRed(v){
   $("#f-cart").innerHTML = G.acc.filter(a=>(y.pos[a.t]||0)>0).map(a => { const q = y.pos[a.t], pm = (y.costo[a.t]||0)/q, r = q*(a.cie-pm);
     return `<tr><td><b>${a.t}</b><small>${a.nom}</small></td><td>${fmt(q,0)}</td><td>${px2(pm)}</td><td>${px2(a.px)}</td><td><b>${px2(a.cie)}</b></td><td><b class="${cls(r)}">${r>=0?"+":""}${pesos(r)}</b></td></tr>`; }).join("")
     || `<tr><td colspan="6" class="vacio">Terminaste sin acciones: todo en pesos.</td></tr>`;
+  $("#f-cart-tit").textContent = "Tu cartera: precio del juego contra el cierre real"; document.querySelectorAll("#v-fin .f-juego").forEach(x => x.hidden = false);
   $("#f-movs").innerHTML = F.movs.map(a=>`<span>${a.t} <b class="${cls(a.mov)}">${pct(a.mov)}</b></span>`).join("");
   $("#v-juego").hidden = true; $("#v-sala").hidden = true; $("#v-inicio").hidden = true; $("#v-fin").hidden = false; document.body.classList.remove("jr-jugando"); window.scrollTo({top:0, behavior:"smooth"});
   SALIO = true; setTimeout(()=>{ if(WS){ try{ WS.close(); }catch(e){} } }, 1000);
@@ -1157,6 +1168,7 @@ $("#r-rapida").onclick = async () => {
 function tipoJuego(m){
   document.querySelectorAll("#tipo button").forEach(x=>x.classList.toggle("on", x.dataset.m===m));
   $("#ini-solo").hidden = m!=="solo"; $("#ini-red").hidden = m!=="red"; $("#ini-pp").hidden = m!=="pp";
+  const tn = $("#t-nivel"); if(tn) tn.textContent = m==="pp" ? "PRIMEROS PASOS" : "NIVEL PRINCIPIANTE";
   clearInterval(TIMER_SALAS);
   if(m==="red"){ listarSalas(); TIMER_SALAS = setInterval(listarSalas, 15000); estadoIni("Jugá en vivo con amigos o con quien esté conectado. Cada uno juega desde su celu o su compu."); }
   else if(m==="pp") estadoIni("El nivel más simple, para aprender jugando.");
@@ -1187,12 +1199,35 @@ $("#pp-acc").addEventListener("click", e => { const b = e.target.closest("button
   else { const m = +b.dataset.pp * 1e6; r = operar(t, true, m <= y.pesos ? m : 0, "pesos");   // si no alcanza, compra con lo que queda
     if(r.ok && m > y.pesos + a.px) r.txt += " (era lo que te quedaba en pesos)"; }
   msg(r.txt, r.ok); pintar(); });
+// Primeros pasos: los giros son el día real en pedacitos. Cada acción sale al menos una vez y una sale dos (ida y vuelta);
+// sus giros suman exactamente lo que hizo ese día, así que el último precio del juego es el cierre real.
+function planPP(L){
+  const ts = L.map(a=>a.t), extra = Array.from({length: Math.max(0, PP_GIROS - ts.length)}, () => ts[azar(ts.length)]);
+  let seq, k = 0; do { seq = mezclar([...ts, ...extra]); } while(k++ < 50 && seq.some((t,i)=>i && seq[i-1]===t));
+  const pasos = {};
+  L.forEach(a => { const n = seq.filter(t=>t===a.t).length, R = a.cie/a.ant, p = [];
+    for(let i=0; i<n-1; i++){ const e = (1.5 + Math.random()*2.5) * (Math.random() < 0.5 ? -1 : 1); p.push(a.mov/n + e); }
+    const hecho = p.reduce((m,x)=>m*(1+x/100), 1); p.push((R/hecho - 1)*100); pasos[a.t] = p; });
+  return seq.map((t,i) => ({t, v: +pasos[t].shift().toFixed(2), ultimo: !seq.slice(i+1).includes(t)}));
+}
 function relatorPP(a, v, antes){
-  const dif = antes*v/100;
-  let t = `🎲 <b class="${cls(v)}">${a.nom} ${v>0?"subió":"bajó"} ${Math.abs(v)}%</b><br>`;
-  t += antes>0 ? `Tenías ${pesos(antes)} en ${a.nom}, así que <strong class="${cls(v)}">${v>0?"ganaste":"perdiste"} ${pesos(Math.abs(dif))}</strong>.`
-               : `No tenías ${a.nom}, así que este movimiento no te tocó.`;
-  return t + `<small class="pp-tip">💡 ${PP_TIPS[(G.giro-1) % PP_TIPS.length]}</small>`;
+  const dif = antes*v/100, y = yo(), vendida = !antes && invertido(y,a), sube = v>0, num = fmt(Math.abs(v),2);
+  let t = `🎲 <b class="${cls(v)}">${a.nom} ${sube?"subió":"bajó"} ${num}%</b><br>`;
+  t += antes>0 ? `Tenías ${pesos(antes)} en ${a.nom}, así que <strong class="${cls(v)}">${sube?"ganaste":"perdiste"} ${pesos(Math.abs(dif))}</strong>.`
+     : vendida ? (sube ? `Ya la habías vendido: <strong>te perdiste esta suba</strong>.` : `Ya la habías vendido: <strong class="up">te salvaste de esta baja</strong>.`)
+     : `No tenías ${a.nom}, así que este movimiento no te tocó.`;
+  return t + `<small class="pp-tip">💡 ${consejoPP(a, v, antes)}</small>`;
+}
+function consejoPP(a, v, antes){
+  const y = yo(), tot = valor(y), enPesos = y.pesos/tot, tengo = G.acc.filter(x=>(y.pos[x.t]||0)>0).length, usados = G.tips || (G.tips = new Set());
+  const pick = k => { usados.add(k); return PP_TIPS[k]; };
+  if(G.giro === 1) return pick(0);
+  if(antes>0 && a.juego > 2 && !usados.has(2)) return pick(2);       // la tiene y ya viene subiendo: asegurar ganancia
+  if(antes>0 && v<0 && tengo===1 && !usados.has(1)) return pick(1);  // perdió con su única acción: diversificar
+  if(enPesos > 0.6 && !usados.has(3)) return pick(3);                // casi todo en pesos
+  if(antes>0 && !usados.has(4)) return pick(4);                      // ganancia en papel
+  if(G.giro >= G.giros-1 && !usados.has(5)) return pick(5);
+  const libre = [0,1,3,4,5].find(k=>!usados.has(k)); return libre!=null ? pick(libre) : PP_TIPS[0];
 }
 function explicarPP(res){
   const y = yo(), pos = res.findIndex(x=>x.j===y), v = res[pos].v, F = [];
@@ -1201,10 +1236,12 @@ function explicarPP(res){
   const mias = G.acc.filter(a=>(y.pos[a.t]||0)>0).map(a=>({a, val:y.pos[a.t]*a.cie, sorpresa:y.pos[a.t]*(a.cie-a.px)}));
   if(mias.length){
     const g = [...mias].sort((p,q)=>q.val-p.val)[0];
-    F.push(`Tu acción más grande era <b>${g.a.nom}</b>. Al revelar el día, su precio pasó de ${px2(g.a.px)} (último del juego) a ${px2(g.a.cie)} (cierre real): eso te ${g.sorpresa>=0?"sumó":"restó"} ${pesos(Math.abs(g.sorpresa))}.`);
+    const rg = resultado(y, g.a);
+    F.push(`Tu acción más grande era <b>${g.a.nom}</b>: ese día ${g.a.mov>=0?"subió":"bajó"} <span class="${cls(g.a.mov)}">${fmt(Math.abs(g.a.mov),2)}%</span> y con ella ${rg>=0?"ganaste":"perdiste"} ${pesos(Math.abs(rg))}.`);
   }
   const efectivo = y.pesos / v, suben = G.acc.filter(a=>a.mov>0).length, n = G.acc.length;
-  if(efectivo > 0.6) F.push(suben===0 ? `Terminaste con la mayor parte en pesos, y como ese día bajaron todas, eso te protegió.` : `Terminaste con la mayor parte en pesos: arriesgaste poco, pero tampoco aprovechaste lo que subió.`);
+  const promDia = G.acc.reduce((s,a)=>s+a.mov,0)/n;
+  if(efectivo > 0.6) F.push(promDia < 0 ? `Terminaste con la mayor parte en pesos, y como ese día las acciones bajaron en promedio, <b>eso te protegió</b>.` : `Terminaste con la mayor parte en pesos: arriesgaste poco, pero tampoco aprovechaste lo que subió.`);
   else if(efectivo < 0.1) F.push(`Terminaste con casi todo invertido: así ganás más si el mercado sube, pero también perdés más si baja.`);
   if(mias.length === 1 && efectivo <= 0.6) F.push(`Tenías todo en una sola acción: si te va mal, no hay otra que compense. Repartir en varias se llama diversificar.`);
   const m = [...G.acc].sort((p,q)=>q.mov-p.mov);
@@ -1218,7 +1255,7 @@ const GUIA = [
   ["#g-pesos", "Esta es tu plata: arrancás con <b>$ 10.000.000</b> en pesos para invertir."],
   ["#pp-acc", "Estas son las <b>5 acciones</b> de la partida. Con <b>+ $ 1 M</b> o <b>+ $ 3 M</b> comprás; con <b>Vender todo</b> te desprendés de esa acción."],
   ["#pizarra", "Cuando girás, la pizarra elige <b>una acción al azar</b> y el número grande dice cuánto <b>sube o baja</b>. Le pega a todos los que la tengan."],
-  ["#b-listo", "Cuando estés listo, tocá acá para girar. Son <b>6 giros</b> y al final se revela qué <b>día real</b> jugaste y se valúa todo a ese cierre."],
+  ["#b-listo", "Cuando estés listo, tocá acá para girar. Son <b>6 giros</b>: cada uno es un pedazo de lo que pasó <b>de verdad</b> un día de la bolsa. Al final se revela qué día era."],
 ];
 let GP = -1;
 function guia(forzar){ if(!forzar && guardado("larueda_guia")) return; GP = 0; mostrarGuia(); }
