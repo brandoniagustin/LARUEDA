@@ -430,6 +430,17 @@ main:not(.jr-pp) #pp-acc{display:none}
   .jr-pp .jr-nota.jr-solo-cel{display:none!important}
   .jr-pp .pp-guia{bottom:140px}
 }
+
+/* panel de decisión de la acción que salió */
+.pp-dec{width:100%;max-width:460px;box-sizing:border-box}
+.pp-dec[hidden]{display:none!important}
+.pp-dec-tit{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--acc);margin:0 0 6px;text-align:center}
+.pp-dec .pp-card{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+.pp-dec .pp-bots{grid-template-columns:1fr 1fr 1fr 1fr}
+@media (max-width:760px){
+  .jr-pp .jr-escena{grid-template-areas:"piz chips" "piz disp" "ev ev" "dec dec"}
+  .jr-pp #pp-dec{grid-area:dec;max-width:none}
+}
 </style>
 </head>
 <body>
@@ -529,6 +540,7 @@ main:not(.jr-pp) #pp-acc{display:none}
         <div class="jr-chips"><span>Giro <b id="g-giro">0 / 0</b></span><span>⏱ <b id="g-reloj">—</b></span></div>
         <div id="disp" class="jr-num">0,00%</div>
         <div class="jr-evento" id="g-evento">La rueda está por arrancar…</div>
+        <div class="pp-dec" id="pp-dec" hidden></div>
       </div>
       <div class="jr-barra">
         <div><span class="jr-lbl">Tu patrimonio</span><b id="g-pat">—</b> <small id="g-rend"></small></div>
@@ -684,7 +696,7 @@ async function nuevaPartida(){
     if(PP && lista.length < 4) throw new Error("pocas acciones");
     G = {D, A, acc:lista, cau, giro:0, fase:"ruleta", log:[], ultima:null, pp:PP, giros: PP ? PP_GIROS : N_GIROS};
     if(PP) G.plan = planPP(lista);
-    document.querySelector("main.jr").classList.toggle("jr-pp", PP);
+    document.querySelector("main.jr").classList.toggle("jr-pp", PP); $("#pp-dec").hidden = true;
     const nombre = ($("#nombre").value || "Jugador").trim().slice(0,16);
     G.jug = [nombre, ...BOTS].map((n,k) => cartera(n, k>0, k===0 && (PP || INICIO==="propia")));
     $("#v-inicio").hidden = true; $("#v-juego").hidden = false; $("#v-fin").hidden = true; document.body.classList.add("jr-jugando"); window.scrollTo({top:0}); $("#v-juego").dataset.tab = "mercado"; document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on", x.dataset.t==="mercado"));
@@ -734,7 +746,7 @@ function sortearPizarra(t, nom){
 }
 async function girar(){
   if(!G) return;
-  G.fase = "ruleta"; $("#b-listo").disabled = true;
+  G.fase = "ruleta"; $("#b-listo").disabled = true; $("#pp-dec").hidden = true;
   resolverCauciones();
   G.acc.forEach(x => x.susp = false); msg("");
   const paso = G.pp ? G.plan[G.giro] : null;
@@ -1202,20 +1214,25 @@ $("#tipo").addEventListener("click", e => { const b = e.target.closest("button")
 // ================= Primeros pasos =================
 function pintarPP(){
   const y = yo(), abierta = puedeOperar();
-  $("#pp-acc").innerHTML = G.acc.map(a => { const q = y.pos[a.t]||0, val = q*a.px, res = resultado(y,a);
+  const tarjeta = a => { const q = y.pos[a.t]||0, val = q*a.px, res = resultado(y,a);
     return `<div class="pp-card${G.sorteada===a.t?" sorteada":""}" data-t="${a.t}"><div class="pp-nom">${a.nom}<small>${a.t}</small></div>
       <div class="pp-px">${px2(a.px)}${a.veces?`<small class="${cls(a.juego)}">${pct(a.juego)}</small>`:""}</div>
       <div class="pp-ten">${q ? `Tenés <b>${pesos(val)}</b> acá<br><span class="${cls(res)}">${Math.abs(res)<1 ? "Sin cambios todavía" : (res>0?"Venís ganando ":"Venís perdiendo ") + pesos(Math.abs(res))}</span>` : (invertido(y,a) ? `Ya la vendiste: <span class="${cls(res)}">${res>=0?"ganaste":"perdiste"} ${pesos(Math.abs(res))}</span>` : "No tenés esta acción")}</div>
-      <div class="pp-bots"><button class="jr-btn c" data-pp="1" ${abierta && y.pesos>=a.px?"":"disabled"}>+ $ 1 M</button><button class="jr-btn c" data-pp="3" ${abierta && y.pesos>=a.px?"":"disabled"}>+ $ 3 M</button><button class="jr-btn v" data-pp="m" ${abierta && q>=2?"":"disabled"}>Vender la mitad</button><button class="jr-btn v" data-pp="v" ${abierta && q?"":"disabled"}>Vender todo</button></div></div>`; }).join("");
+      <div class="pp-bots"><button class="jr-btn c" data-pp="1" ${abierta && y.pesos>=a.px?"":"disabled"}>+ $ 1 M</button><button class="jr-btn c" data-pp="3" ${abierta && y.pesos>=a.px?"":"disabled"}>+ $ 3 M</button><button class="jr-btn v" data-pp="m" ${abierta && q>=2?"":"disabled"}>Vender la mitad</button><button class="jr-btn v" data-pp="v" ${abierta && q?"":"disabled"}>Vender todo</button></div></div>`; };
+  $("#pp-acc").innerHTML = G.acc.map(tarjeta).join("");
+  // después de cada giro, el panel para decidir sobre la acción que salió aparece ahí mismo, sin bajar a buscarla
+  const s = G.fase==="tanda" && G.sorteada && acc(G.sorteada), dec = $("#pp-dec");
+  dec.hidden = !s; dec.innerHTML = s ? `<div class="pp-dec-tit">¿Qué hacés con ${s.nom}?</div>${tarjeta(s)}` : "";
 }
-$("#pp-acc").addEventListener("click", e => { const b = e.target.closest("button[data-pp]"); if(!b || !G || !puedeOperar()) return;
+const clickPP = e => { const b = e.target.closest("button[data-pp]"); if(!b || !G || !puedeOperar()) return;
   const t = b.closest(".pp-card").dataset.t, y = yo(), a = acc(t);
   let r;
   if(b.dataset.pp==="v") r = operar(t, false, 0, "vn");
   else if(b.dataset.pp==="m") r = operar(t, false, Math.floor((y.pos[t]||0)/2), "vn");
   else { const m = +b.dataset.pp * 1e6; r = operar(t, true, m <= y.pesos ? m : 0, "pesos");   // si no alcanza, compra con lo que queda
     if(r.ok && m > y.pesos + a.px) r.txt += " (era lo que te quedaba en pesos)"; }
-  msg(r.txt, r.ok); pintar(); });
+  msg(r.txt, r.ok); pintar(); };
+$("#pp-acc").addEventListener("click", clickPP); $("#pp-dec").addEventListener("click", clickPP);
 // Primeros pasos: los giros son el día real en pedacitos. Cada acción sale al menos una vez y una sale dos (ida y vuelta);
 // sus giros suman exactamente lo que hizo ese día, así que el último precio del juego es el cierre real.
 function planPP(L){
@@ -1228,7 +1245,7 @@ function planPP(L){
   return seq.map((t,i) => ({t, v: +pasos[t].shift().toFixed(2), ultimo: !seq.slice(i+1).includes(t)}));
 }
 function relatorPP(a, v, antes){
-  const dif = antes*v/100, y = yo(), vendida = !antes && invertido(y,a), sube = v>0, num = fmt(Math.abs(v),2);
+  const y = yo(), dif = (y.pos[a.t]||0)*a.px - antes, vendida = !antes && invertido(y,a), sube = v>0, num = fmt(Math.abs(v),2);
   let t = `🎲 <b class="${cls(v)}">${a.nom} ${sube?"subió":"bajó"} ${num}%</b><br>`;
   t += antes>0 ? `Tenías ${pesos(antes)} en ${a.nom}, así que <strong class="${cls(v)}">${sube?"ganaste":"perdiste"} ${pesos(Math.abs(dif))}</strong>.`
      : vendida ? (sube ? `Ya la habías vendido: <strong>te perdiste esta suba</strong>.` : `Ya la habías vendido: <strong class="up">te salvaste de esta baja</strong>.`)
