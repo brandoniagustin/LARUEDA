@@ -462,6 +462,8 @@ main:not(.jr-pp) #pp-acc{display:none}
   main.jr:not(.jr-pp) .jr-opmsg:empty{display:none}
   main.jr:not(.jr-pp) .jr-chips span:nth-child(2){display:none}   /* el reloj de la tanda ya se ve en el botón */
 }
+
+.jr-div{font-size:13.5px;margin-bottom:6px;padding-bottom:6px;border-bottom:1px dashed var(--line)} .jr-div b{font-size:inherit;color:var(--acc)}
 </style>
 </head>
 <body>
@@ -666,13 +668,29 @@ const PP_TIPS = ["Las acciones suben y bajan todos los días, y nadie sabe cuál
   "Los movimientos son los <strong>reales de ese día</strong>, en pedacitos: cuando una acción termina de salir, queda en su precio de cierre de verdad."];
 let PP = false;   // pocos y espaciados: como mucho 2 por partida y nunca en giros seguidos
 
+// Historia de precios del repo (data/historia.json, la arma la acción "Historia de precios"): precios reales sin ajustar
+// y los eventos que hubo (dividendos en efectivo detectados con la serie ajustada de BYMA, splits). Si no está, se baja de BYMA.
+let HJ = null, EVD = {};
+async function cargarHistoria(){
+  if(HJ !== null) return HJ;
+  const j = await fetch("data/historia.json", {cache:"no-cache"}).then(r=>r.ok ? r.json() : null).catch(()=>null);
+  HJ = j && j.fechas && j.acciones ? j : false; if(!HJ) return HJ;
+  for(const [t, ev] of Object.entries(HJ.eventos || {})) EVD[t] = Object.fromEntries(ev.map(e => [e.f, e]));
+  for(const [t, x] of Object.entries(HJ.acciones)){
+    const M = new Map(); HJ.fechas.forEach((f,i) => { const c = x.cierre[i], r = x.crudo ? x.crudo[i] : null; if(c>0) M.set(f, {c: r>0 ? r : c, aj: c, crudo: r>0}); });
+    hist[t] = M;
+  }
+  return HJ;
+}
+const eventoDe = (t, f) => (EVD[t] || {})[f] || null;
 const hist = {};
 async function historia(t){
+  await cargarHistoria();
   if(hist[t]) return hist[t];
   const to = Math.floor(Date.now()/1000), from = to - 760*86400;
   const j = await fetch(`${BYMA}?symbol=${encodeURIComponent(t+" 24HS")}&resolution=D&from=${from}&to=${to}`).then(r=>r.json()).catch(()=>null);
   const M = new Map();
-  if(j && j.s==="ok") j.t.forEach((x,i) => M.set(new Date(x*1000).toLocaleDateString("en-CA",{timeZone:"America/Argentina/Buenos_Aires"}), {o:j.o[i], c:j.c[i]}));
+  if(j && j.s==="ok") j.t.forEach((x,i) => M.set(new Date(x*1000).toLocaleDateString("en-CA",{timeZone:"America/Argentina/Buenos_Aires"}), {o:j.o[i], c:j.c[i], aj:j.c[i], crudo:false}));
   return hist[t] = M;
 }
 async function tasaCaucion(f){   // BCRA var. 150: pases entre terceros a 1 día (caución), TNA
@@ -699,13 +717,19 @@ async function nuevaPartida(){
     let intentos = 0, lista = [], D, A, mejor = null;
     while(intentos++ < (PP ? 14 : 10)){
       const i = 1 + azar(fechas.length-1); D = fechas[i]; A = fechas[i-1]; lista = [];
-      for(const t of (PP ? PP_ACC : mezclar(Object.keys(PANEL)))){
+      let malo = false;
+      const orden = PP ? PP_ACC : mezclar(Object.keys(PANEL));   // el día es al azar: si justo una acción pagó dividendo ese día, aparece
+      for(const t of orden){
         if(lista.length >= (PP ? PP_ACC.length : N_ACCIONES)) break;
-        const M = await historia(t), a = M.get(A), d = M.get(D);
+        const M = await historia(t), a = M.get(A), d = M.get(D), ev = eventoDe(t, D);
+        if(PP && ev){ malo = true; break; }               // en Primeros pasos no hay eventos: se evitan los días con dividendos o splits
+        if(ev && ev.tipo !== "div") continue;             // split u otro ajuste: esa acción no juega ese día
         if(!a || !d || !(a.c>0) || !(d.c>0)) continue;
-        const mov = (d.c/a.c-1)*100; if(Math.abs(mov) > 35) continue;   // descarta datos raros (splits, errores)
-        lista.push({t, nom:PANEL[t], ant:a.c, cie:d.c, mov, px:a.c, juego:0, veces:0});
+        const usa = a.crudo && d.crudo ? "c" : "aj", pa = a[usa], pd = d[usa];   // misma serie en los dos días
+        const mov = (pd/pa-1)*100; if(Math.abs(mov) > 35) continue;   // descarta datos raros (splits, errores)
+        lista.push({t, nom:PANEL[t], ant:pa, cie:pd, mov, px:pa, juego:0, veces:0, div: ev && usa==="c" ? ev.monto : 0});
       }
+      if(malo) continue;
       // se busca un día con movimiento, para que los giros (que son los movimientos reales) no queden chatos
       const mueve = lista.length >= (PP ? 4 : 8) ? lista.reduce((s,x)=>s+Math.abs(x.mov),0)/lista.length : -1;
       if(!mejor || mueve > mejor.mueve) mejor = {mueve, lista, D, A};
@@ -803,10 +827,17 @@ async function girar(){
       anotar(`Giro ${G.giro}: 📣 <b>${a.nom} suspendida</b>: no opera en esta tanda.`);
     }
   } else {
-    a.px = paso && paso.ultimo ? a.cie : a.px*(1+v/100); a.juego = (a.px/a.ant-1)*100;   // en Primeros pasos el último giro de cada acción la deja en el cierre real
+    // dividendo real: ese día la acción cortó cupón; los que la tienen cobran en efectivo y el precio ya refleja el pago
+    let cobro = 0;
+    if(a.div > 0 && !a.divPagado){ a.divPagado = true;
+      quien.forEach(j => { const c = (j.pos[a.t]||0)*a.div; j.pesos += c; j.real[a.t] = (j.real[a.t]||0) + c; j.divs = (j.divs||0) + c; if(j===yo()) cobro = c; });
+      anotar(`📣 <b>${a.nom} pagó dividendo</b>: $ ${fmt(a.div,2)} por acción (${fmt(a.div/a.px*100,2)}% del precio)${quien.length ? `. Cobran: ${quien.map(j=>j.nombre).join(", ")}` : ""}.`);
+      SON.evento();
+    }
+    a.px = paso && paso.ultimo ? a.cie : a.px*(1+v/100); a.juego = (a.px/a.ant-1)*100;   // el último giro de cada acción la deja en el cierre real
     $("#g-evento").innerHTML = `🎲 <b class="${cls(v)}">${a.nom} ${v>0?"+":""}${v}%</b><br><small>${quien.length ? "Le pega a: "+quien.map(j=>j.nombre).join(", ") : "Nadie la tiene"}</small>`;
     anotar(`Giro ${G.giro}: <b>${a.nom} (${a.t}) ${v>0?"+":""}${v}%</b> → ${px2(a.px)}${a.veces>1?` (salió ${a.veces} veces)`:""}.`);
-    if(G.plan) $("#g-evento").innerHTML = relatorPP(a, v, antesPP);
+    if(G.plan) $("#g-evento").innerHTML = relatorPP(a, v, antesPP, cobro);
   }
   pintar(); tanda();
 }
@@ -1304,12 +1335,14 @@ function planPP(L, n = PP_GIROS){
     const hecho = p.reduce((m,x)=>m*(1+x/100), 1); p.push((R/hecho - 1)*100); pasos[a.t] = p; });
   return seq.map((t,i) => ({t, v: +pasos[t].shift().toFixed(2), ultimo: !seq.slice(i+1).includes(t)}));
 }
-function relatorPP(a, v, antes){
+function relatorPP(a, v, antes, cobro = 0){
   const y = yo(), dif = (y.pos[a.t]||0)*a.px - antes, vendida = !antes && invertido(y,a), sube = v>0, num = fmt(Math.abs(v),2);
   let t = `🎲 <b class="${cls(v)}">${a.nom} ${sube?"subió":"bajó"} ${num}%</b><br>`;
   t += antes>0 ? `Tenías ${pesos(antes)} en ${a.nom}, así que <strong class="${cls(v)}">${sube?"ganaste":"perdiste"} ${pesos(Math.abs(dif))}</strong>.`
      : vendida ? (sube ? `Ya la habías vendido: <strong>te perdiste esta suba</strong>.` : `Ya la habías vendido: <strong class="up">te salvaste de esta baja</strong>.`)
      : `No tenías ${a.nom}, así que este movimiento no te tocó.`;
+  if(a.divPagado && !a.divContado){ a.divContado = true;
+    t = `<div class="jr-div">💰 <b>${a.nom} pagó dividendo</b>: $ ${fmt(a.div,2)} por acción. ${cobro ? `Cobraste <strong class="up">${pesos(cobro)}</strong> en efectivo; la baja del precio incluye ese pago.` : "No la tenías, así que no cobraste."}</div>` + t; }
   return G.pp ? t + `<small class="pp-tip">💡 ${consejoPP(a, v, antes)}</small>` : t;
 }
 function consejoPP(a, v, antes){
@@ -1333,6 +1366,7 @@ function explicarPP(res){
     const rg = resultado(y, g.a);
     F.push(`Tu acción más grande era <b>${g.a.nom}</b>: ese día ${g.a.mov>=0?"subió":"bajó"} <span class="${cls(g.a.mov)}">${fmt(Math.abs(g.a.mov),2)}%</span> y con ella ${rg>=0?"ganaste":"perdiste"} ${pesos(Math.abs(rg))}.`);
   }
+  if(y.divs) F.push(`Cobraste <b class="up">${pesos(y.divs)}</b> de dividendos reales de ese día.`);
   const efectivo = y.pesos / v, suben = G.acc.filter(a=>a.mov>0).length, n = G.acc.length;
   const promDia = G.acc.reduce((s,a)=>s+a.mov,0)/n;
   if(efectivo > 0.6) F.push(promDia < 0 ? `Terminaste con la mayor parte en pesos, y como ese día las acciones bajaron en promedio, <b>eso te protegió</b>.` : `Terminaste con la mayor parte en pesos: arriesgaste poco, pero tampoco aprovechaste lo que subió.`);
