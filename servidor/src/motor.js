@@ -180,7 +180,8 @@ export function vista(S, id) {
   };
   v.chat = S.opciones.chat ? (S.chat || []).slice(-CHAT_GUARDA).map(m => ({n: m.n, t: m.t, ts: m.ts, yo: m.id === id})) : [];
   if (yo && yo.pesos != null) v.yo = {nombre: yo.nombre, pesos: yo.pesos, pos: yo.pos, costo: yo.costo, inv: yo.inv, real: yo.real, listo: yo.listo};
-  if (S.fase === "fin") { v.final = S.final; v.acc.forEach((a, i) => { a.cie = S.acc[i].cie; a.mov = S.acc[i].mov; }); }
+  if (S.fase === "fin" && S.carreraRes && S.carreraRes[id]) v.carrera = S.carreraRes[id];
+  if (S.fase === "fin") { v.final = {...S.final, ranking: S.final.ranking.map(({id: jid, ...x}) => ({...x, yo: jid === id}))}; v.acc.forEach((a, i) => { a.cie = S.acc[i].cie; a.mov = S.acc[i].mov; }); }
   return v;
 }
 

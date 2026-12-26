@@ -14,7 +14,15 @@ class_name = "Sala"
 name = "LOBBY"
 class_name = "Lobby"
 
+[[durable_objects.bindings]]
+name = "CARRERA"
+class_name = "Carrera"
+
 # En el plan gratuito, los Durable Objects tienen que usar SQLite
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Sala", "Lobby"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["Carrera"]

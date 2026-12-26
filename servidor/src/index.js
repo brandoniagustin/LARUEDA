@@ -3,9 +3,12 @@
 //   POST /sala            crea una sala {publica, opciones} -> {codigo}
 //   GET  /salas           salas públicas esperando jugadores
 //   GET  /rapida          código de una sala pública esperando (o crea una)
-//   GET  /ws/CODIGO?id=&nombre=   conexión en vivo a la sala (WebSocket)
+//   GET  /ws/CODIGO?id=&nombre=&tk=   conexión en vivo a la sala (WebSocket); tk = sesión de la carrera (opcional)
+//   /carrera/ranking | registro | entrar | yo | salir | partida   carrera del jugador y ranking semanal
 import {DurableObject} from "cloudflare:workers";
 import * as M from "./motor.js";
+import {Carrera} from "./carrera.js";
+export {Carrera};
 
 const ANIM_MS = 6500, PREVIA_S = 120, PAUSA_MS = 1500, VIDA_SALA_MS = 3 * 3600e3;
 const LETRAS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -24,6 +27,7 @@ async function historia(env) {
 
 const sala = (env, codigo) => env.SALA.get(env.SALA.idFromName(codigo));
 const lobby = env => env.LOBBY.get(env.LOBBY.idFromName("lobby"));
+const carrera = env => env.CARRERA.get(env.CARRERA.idFromName("carrera"));
 
 async function crearSala(env, publica, opciones) {
   for (let k = 0; k < 6; k++) {
@@ -53,6 +57,7 @@ export default {
         if (req.headers.get("Upgrade") !== "websocket") return json({error: "Se espera WebSocket"}, 426);
         return sala(env, m[1]).fetch(req);
       }
+      if (/^\/carrera\/(ranking|registro|entrar|yo|salir|partida)$/.test(p)) return carrera(env).fetch(req);   // /carrera/red solo lo usa la sala
       if (p === "/" || p === "/salud") return json({ok: true, juego: "La Rueda"});
       return json({error: "No encontrado"}, 404);
     } catch (e) {
@@ -86,6 +91,7 @@ export class Sala extends DurableObject {
     if (!S) { server.send(JSON.stringify({tipo: "error", texto: "No existe esa sala. Revisá el código."})); server.close(4004, "no existe"); }
     else {
       const r = M.unirse(S, id, url.searchParams.get("nombre"));
+      const tk = (url.searchParams.get("tk") || "").slice(0, 64); if (r.ok && tk) r.jugador.tk = tk;
       if (!r.ok) { server.send(JSON.stringify({tipo: "error", texto: r.error})); server.close(4003, "no entra"); }
       else { await this.guardar(); this.difundir(); await this.avisarLobby(); }
     }
@@ -163,7 +169,7 @@ export class Sala extends DurableObject {
 
   async finDeTanda() {
     const S = this.S;
-    if (M.cerrarTanda(S)) { S.prox = null; S.hasta = null; await this.ctx.storage.setAlarm(Date.now() + 1800e3); await this.guardar(); this.difundir(); return this.avisarLobby(); }
+    if (M.cerrarTanda(S)) { S.prox = null; S.hasta = null; await this.reportarCarrera(); await this.ctx.storage.setAlarm(Date.now() + 1800e3); await this.guardar(); this.difundir(); return this.avisarLobby(); }
     S.prox = "girar"; S.hasta = null; await this.ctx.storage.setAlarm(Date.now() + PAUSA_MS); await this.guardar(); this.difundir();
   }
 
@@ -171,6 +177,19 @@ export class Sala extends DurableObject {
     const S = this.S;
     M.girar(S); S.prox = "abrir"; S.hasta = Date.now() + ANIM_MS;
     await this.ctx.storage.setAlarm(S.hasta); await this.guardar(); this.difundir();
+  }
+
+  // al terminar: el resultado de cada jugador con usuario va a su carrera y al ranking semanal (lo calcula el servidor)
+  async reportarCarrera() {
+    const S = this.S; if (!S.final || S.carreraRes) return;
+    const rk = S.final.ranking, conTk = rk.map((x, pos) => ({x, pos, j: S.jugadores.find(j => j.id === x.id)})).filter(o => !o.x.bot && o.j && o.j.tk);
+    if (!conTk.length) return;
+    const prom = S.final.movs.reduce((s, a) => s + a.mov, 0) / Math.max(1, S.final.movs.length);
+    try {
+      const r = await carrera(this.env).fetch("https://carrera/carrera/red", {method: "POST", body: JSON.stringify({secreto: "sala-interna", prom,
+        humanos: rk.filter(x => !x.bot).length, jugadores: conTk.map(o => ({id: o.x.id, tk: o.j.tk, pos: o.pos, rend: (o.x.valor / M.CAPITAL - 1) * 100}))})});
+      S.carreraRes = (await r.json()).resultados || {};
+    } catch (e) { S.carreraRes = {}; }
   }
 
   difundir() {

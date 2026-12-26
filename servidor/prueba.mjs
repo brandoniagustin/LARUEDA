@@ -38,3 +38,16 @@ const ult = S.chat[S.chat.length - 1].t; ok(!/pelotudo|estafa|5555/.test(ult) &&
 ok(M.vista(S, "a").chat.length === 2 && M.vista(S, "a").chat[0].yo && !M.vista(S, "b").chat[0].yo, "chat en la vista");
 S.opciones.chat = false; ok(!M.chatear(S, "a", "hola", 9e9).ok && M.vista(S, "a").chat.length === 0, "chat apagado");
 console.log("OK · día", S.D, "· eventos", eventos, "· ranking:", vf.final.ranking.map(x => `${x.nombre} ${Math.round(x.valor)}`).join(" | "));
+
+// ---------- carrera: puntos, rango, logros y niveles
+const C = await import("./src/carrera_logica.js");
+const u = {nombre: "Agus", puntos: 0, partidas: 0, logros: [], niveles: {}};
+let rc = C.aplicarPartida(u, {nivel: "pp", pos: 0, n: 4, rend: 3, prom: 0.5, flags: {dividendo: true}});
+ok(rc.puntos === 10 + 30 + 10 + 6 && rc.nuevosLogros.some(l => l.id === "primera") && rc.nuevosLogros.some(l => l.id === "pp_gana") && rc.nuevosLogros.some(l => l.id === "dividendo"), "carrera pp " + JSON.stringify(rc));
+C.aplicarPartida(u, {nivel: "pp", pos: 0, n: 4, rend: 1, prom: 2});
+ok(C.recomendado(u).recomendado === "prin", "desbloquea Principiante");
+for (let k = 0; k < 3; k++) rc = C.aplicarPartida(u, {nivel: "red", pos: 0, n: 3, rend: 5, prom: 1});
+ok(u.logros.includes("racha3") && u.logros.includes("red_gana") && rc.rango.nombre !== "Aprendiz", "racha y rango: " + u.puntos + " " + rc.rango.nombre);
+ok(C.semanaDe(Date.parse("2026-12-26T15:00:00-03:00")) === "2026-12-21" && C.semanaDe(Date.parse("2026-12-28T01:00:00-03:00")) === "2026-12-28", "semana");
+ok(!JSON.stringify(M.vista(S, "a").final.ranking).includes('"id"'), "final sin ids");
+console.log("OK carrera · puntos", u.puntos, "·", C.rangoDe(u.puntos).nombre, "· logros", u.logros.length);
