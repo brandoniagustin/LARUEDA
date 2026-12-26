@@ -494,6 +494,35 @@ main:not(.jr-pp) #pp-acc{display:none}
   body:not(.jr-jugando) .jr-chat{bottom:12px}
   .jr-reac button{font-size:15px;padding:2px 6px}
 }
+
+/* carrera */
+.jr-car{margin:0 0 14px;display:block}
+.jr-car>div>b{font-size:15px} .jr-car small{display:block;color:var(--mut,#8a93a5);margin-top:4px}
+.jr-car-form{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.jr-car-form input{flex:1 1 140px;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:8px;color:var(--txt);padding:9px 10px;font-size:14px}
+.jr-car-cab{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.jr-car-barra{height:8px;border-radius:99px;background:var(--line);margin:8px 0 4px;overflow:hidden}
+.jr-car-barra i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),#f6d365);border-radius:99px;transition:width .6s}
+#tipo button.rec::after{content:" ⭐"}
+.jr-car-top{margin-bottom:10px}
+.jr-car-rango{display:flex;align-items:center;gap:12px} .jr-car-rango .ico{font-size:34px} .jr-car-rango b{font-size:18px;display:block}
+.jr-car-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px;text-align:center}
+.jr-car-stats span{background:var(--panel2,#1c2230);border:1px solid var(--line);border-radius:10px;padding:8px 4px}
+.jr-car-stats b{display:block;font-size:18px} .jr-car-stats small{margin:0}
+.jr-rec{color:var(--acc)!important;display:inline!important}
+.jr-car-logros{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.jr-logro{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:10px 6px;border:1px solid var(--line);border-radius:12px;opacity:.38;filter:grayscale(1)}
+.jr-logro.si{opacity:1;filter:none;border-color:var(--acc)} .jr-logro>span{font-size:26px} .jr-logro b{font-size:12.5px} .jr-logro small{font-size:11px;margin:0}
+.jr-car-res{border:1px solid var(--acc);border-radius:12px;padding:12px 14px;margin:10px 0;display:flex;flex-direction:column;gap:6px}
+.jr-car-mas{font-size:26px;font-weight:800;color:var(--acc)} .jr-car-mas small{font-size:14px;font-weight:600}
+.jr-car-det{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--mut,#8a93a5)}
+.jr-car-nuevos{display:flex;flex-wrap:wrap;gap:8px} .jr-car-nuevos .jr-logro{flex-direction:row;padding:6px 10px;gap:6px}
+#vc-salir{margin-top:14px}
+@media (max-width:760px){ .jr-car-stats{grid-template-columns:repeat(2,1fr)} }
+#vc-niv .fila-r,#vc-rank .fila-r{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid var(--line)}
+#vc-niv .fila-r small,#vc-rank .fila-r small{display:inline;margin:0;color:var(--mut,#8a93a5)}
+#vc-niv .fila-r.yo,#vc-rank .fila-r.yo{color:var(--acc)}
+#v-car .cab{display:flex;align-items:center;gap:10px} #v-car .cab .jr-btn{margin-left:auto}
 </style>
 </head>
 <body>
@@ -537,6 +566,18 @@ main:not(.jr-pp) #pp-acc{display:none}
       </div>
     </div>
     <div class="jr-pasos-nav"><button class="jr-btn" id="p-ant" aria-label="Paso anterior">◂</button><span id="p-dots"></span><button class="jr-btn" id="p-sig" aria-label="Paso siguiente">▸</button></div>
+    <div class="card jr-car" id="car">
+      <div id="car-fuera">
+        <b>🏆 Tu carrera de inversor</b>
+        <small>Creá tu usuario para guardar tus puntos, subir de rango, ganar medallas y entrar al ranking semanal (partidas con otros jugadores).</small>
+        <form class="jr-car-form" id="car-form" autocomplete="off"><input id="car-nom" maxlength="16" placeholder="Nombre de usuario" aria-label="Nombre de usuario"><input id="car-pin" inputmode="numeric" maxlength="6" placeholder="PIN (4 a 6 números)" type="password" aria-label="PIN"><button class="jr-btn jr-prim" type="submit" id="car-crear">Crear usuario</button><button class="jr-btn" type="button" id="car-entrar">Ya tengo usuario</button></form>
+        <small class="jr-car-msg" id="car-msg">No uses el PIN de tu banco ni de tu celular. Con tu nombre y PIN entrás desde cualquier dispositivo.</small>
+      </div>
+      <div id="car-dentro" hidden>
+        <div class="jr-car-cab"><span id="car-rango"></span><button class="jr-btn jr-mini" type="button" id="car-ver">Ver mi carrera ▸</button></div>
+        <div class="jr-car-barra"><i id="car-bar"></i></div><small id="car-prox"></small>
+      </div>
+    </div>
     <div class="jr-ini jr-ini-nom">
       <label class="jr-campo"><span>Tu nombre</span><input id="nombre" maxlength="16" placeholder="Jugador" autocomplete="off"></label>
       <div class="jr-campo"><span>¿Cómo querés jugar?</span>
@@ -648,10 +689,20 @@ main:not(.jr-pp) #pp-acc{display:none}
   </div>
 
   <!-- final -->
+  <section class="card jr-ancho" id="v-car" hidden>
+    <div class="cab"><span class="ico">🏆</span><h2>Mi carrera</h2><button class="jr-btn jr-mini" type="button" id="vc-volver">◂ Volver</button></div>
+    <div class="jr-car-top" id="vc-top"></div>
+    <div class="jr-subt">Niveles</div><div class="jr-car-niv" id="vc-niv"></div>
+    <div class="jr-subt">Medallas <small id="vc-nlog"></small></div><div class="jr-car-logros" id="vc-logros"></div>
+    <div class="jr-subt">🏁 Ranking de la semana <small>(solo partidas con otros jugadores · se reinicia los lunes)</small></div><div id="vc-rank"></div>
+    <button class="jr-btn" type="button" id="vc-salir">Salir de mi usuario</button>
+  </section>
+
   <section class="card jr-ancho" id="v-fin" hidden>
     <div class="cab"><span class="ico">🏁</span><h2>Cierre de la rueda</h2></div>
     <div class="jr-revela" id="f-dia"></div>
     <div class="pp-explica" id="f-explica" hidden></div>
+    <div class="jr-car-res" id="f-car" hidden></div>
     <div id="f-rank"></div>
     <div class="jr-subt" id="f-cart-tit">Tu cartera: precio del juego contra el cierre real</div>
     <div class="jr-tabla"><table><thead><tr><th>Acción</th><th>Tenés (VN)</th><th>Precio prom.</th><th class="f-juego">Último precio del juego</th><th>Cierre real</th><th>Resultado real</th></tr></thead><tbody id="f-cart"></tbody></table></div>
@@ -1004,6 +1055,7 @@ function pintar(){
   $("#g-log").innerHTML = G.log.map(l=>`<div>${l}</div>`).join("");
   if(G.pp) pintarPP();
   pintarDec();
+  if(!G.online){ const ten = G.acc.filter(a => (y.pos[a.t]||0) > 0).length; G.maxTen = Math.max(G.maxTen||0, ten); }
 }
 function anotar(t){ G.log.push(t); }
 
@@ -1022,6 +1074,7 @@ function final(){
   document.querySelectorAll("#v-fin .f-juego").forEach(x => x.hidden = !!G.plan);
   $("#f-movs").innerHTML = [...G.acc].sort((a,b)=>b.mov-a.mov).map(a=>`<span>${a.t} <b class="${cls(a.mov)}">${pct(a.mov)}</b></span>`).join("");
   const ex = $("#f-explica"); ex.hidden = !G.plan; if(G.plan) ex.innerHTML = explicarPP(res);
+  carReportar(res, prom);
   SON.fin(res[0].j === yo());
   cerrarHoja(); $("#v-juego").hidden = true; $("#v-fin").hidden = false; document.body.classList.remove("jr-jugando"); window.scrollTo({top:0, behavior:"smooth"});
 }
@@ -1172,7 +1225,7 @@ function conectar(codigo){
   if(WS){ SALIO = true; try{ WS.close(); }catch(e){} }
   SALA = codigo; SALIO = false; G = null; V = null; PEND = null; ANIM = false;
   estadoIni("Conectando con la sala <b>"+codigo+"</b>…");
-  const ws = new WebSocket(SRV.replace(/^http/,"ws") + `/ws/${codigo}?id=${encodeURIComponent(MI_ID)}&nombre=${encodeURIComponent(nombreJ())}`);
+  const ws = new WebSocket(SRV.replace(/^http/,"ws") + `/ws/${codigo}?id=${encodeURIComponent(MI_ID)}&nombre=${encodeURIComponent(nombreJ())}${CAR.tk ? "&tk=" + CAR.tk : ""}`);
   WS = ws;
   ws.onopen = () => { REINT = 0; clearInterval(PING); PING = setInterval(()=>enviar({op:"ping"}), 50000); };
   ws.onmessage = e => { let m; try{ m = JSON.parse(e.data); }catch(x){ return; }
@@ -1189,6 +1242,85 @@ function conectar(codigo){
 function reconectar(){ const c = SALA, g = G, v = V; conectar(c); G = g; V = v; }   // mantiene lo que se ve mientras vuelve
 function salirRed(){ SALIO = true; clearInterval(PING); if(WS){ try{ WS.close(); }catch(e){} } WS = null; SALA = null;
   try{ if(location.search.includes("sala=")) history.replaceState(null, "", location.pathname); }catch(e){} }
+// ---------- carrera: usuario (nombre + PIN), puntos, rango, medallas y ranking semanal (lo guarda el servidor)
+const CAR = {tk: guardado("larueda_tk") || null, perfil: null, cat: null};
+async function carApi(ruta, cuerpo){
+  const r = await fetch(SRV + "/carrera/" + ruta, cuerpo ? {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(cuerpo)} : {}).catch(()=>null);
+  if(!r) return {error:"No hay conexión con el servidor. Probá de nuevo."};
+  return r.json().catch(()=>({error:"Algo falló. Probá de nuevo."}));
+}
+const MODO_NIVEL = {pp:"pp", prin:"solo", red:"red"};
+function pintarCar(){
+  const p = CAR.perfil;
+  $("#car-fuera").hidden = !!p; $("#car-dentro").hidden = !p;
+  document.querySelectorAll("#tipo button").forEach(b => b.classList.remove("rec"));
+  if(!p){ $("#nombre").readOnly = false; return; }
+  const r = p.rango, prox = r.prox;
+  $("#car-rango").innerHTML = `${r.icono} <b>${escH(p.nombre)}</b> · ${r.nombre} · <b>${fmt(p.puntos,0)}</b> pts`;
+  const pc = prox ? Math.min(100, (p.puntos - r.desde) / (prox.desde - r.desde) * 100) : 100;
+  $("#car-bar").style.width = pc + "%";
+  $("#car-prox").textContent = prox ? `Te faltan ${fmt(prox.desde - p.puntos,0)} pts para ${prox.icono} ${prox.nombre} · nivel recomendado: ${CAR.cat.niveles[p.recomendado]}` : "Llegaste al rango más alto 🐺";
+  const b = document.querySelector(`#tipo button[data-m="${MODO_NIVEL[p.recomendado]}"]`); if(b) b.classList.add("rec");
+  $("#nombre").value = p.nombre; $("#nombre").readOnly = true;
+}
+async function carIniciar(){
+  if(CAR.tk){ const j = await carApi("yo", {tk:CAR.tk}); if(j.perfil){ CAR.perfil = j.perfil; CAR.cat = j; } else if(/vencida/.test(j.error||"")){ CAR.tk = null; guardado("larueda_tk", ""); } }
+  pintarCar();
+}
+async function carEntrar(nuevo){
+  const nombre = $("#car-nom").value.trim(), pin = $("#car-pin").value.trim();
+  $("#car-msg").textContent = nuevo ? "Creando tu usuario…" : "Entrando…";
+  const j = await carApi(nuevo ? "registro" : "entrar", {nombre, pin});
+  if(!j.token){ $("#car-msg").textContent = "⚠️ " + (j.error || "No se pudo."); return; }
+  CAR.tk = j.token; guardado("larueda_tk", j.token); CAR.perfil = j.perfil; CAR.cat = j; $("#car-pin").value = "";
+  $("#car-msg").textContent = ""; pintarCar();
+}
+$("#car-form").onsubmit = e => { e.preventDefault(); carEntrar(true); };
+$("#car-entrar").onclick = () => carEntrar(false);
+$("#car-ver").onclick = () => verCarrera();
+$("#vc-volver").onclick = () => { $("#v-car").hidden = true; $("#v-inicio").hidden = false; window.scrollTo({top:0}); };
+$("#vc-salir").onclick = async () => { await carApi("salir", {tk:CAR.tk}); CAR.tk = null; CAR.perfil = null; guardado("larueda_tk", ""); $("#v-car").hidden = true; $("#v-inicio").hidden = false; pintarCar(); };
+async function verCarrera(){
+  const j = await carApi("yo", {tk:CAR.tk}); if(j.perfil){ CAR.perfil = j.perfil; CAR.cat = j; }
+  const p = CAR.perfil, cat = CAR.cat; if(!p) return;
+  $("#v-inicio").hidden = true; $("#v-car").hidden = false; window.scrollTo({top:0});
+  const r = p.rango, prox = r.prox, pc = prox ? Math.min(100, (p.puntos - r.desde) / (prox.desde - r.desde) * 100) : 100;
+  const gan = Object.values(p.niveles).reduce((s,x)=>s+(x.ganadas||0),0);
+  $("#vc-top").innerHTML = `<div class="jr-car-rango"><span class="ico">${r.icono}</span><div><b>${escH(p.nombre)}</b><small>${r.nombre}</small></div></div>
+    <div class="jr-car-barra"><i style="width:${pc}%"></i></div><small>${prox ? `${fmt(p.puntos,0)} pts · te faltan ${fmt(prox.desde-p.puntos,0)} para ${prox.icono} ${prox.nombre}` : `${fmt(p.puntos,0)} pts · rango máximo`}</small>
+    <div class="jr-car-stats"><span><b>${p.partidas}</b><small>partidas</small></span><span><b>${gan}</b><small>ganadas</small></span><span><b>${p.racha}</b><small>racha actual</small></span><span><b>${p.logros.length}/${cat.logros.length}</b><small>medallas</small></span></div>`;
+  $("#vc-niv").innerHTML = Object.entries(cat.niveles).map(([k, nom]) => { const x = p.niveles[k] || {jugadas:0, ganadas:0}, ab = p.abiertos.includes(k);
+    return `<div class="fila-r ${k===p.recomendado?"yo":""}"><span>${ab ? "✅" : "🔒"} <b>${nom}</b>${k===p.recomendado?' <small class="jr-rec">⭐ recomendado</small>':""}</span><small>${x.jugadas} jugadas · ${x.ganadas} ganadas${ab ? "" : " · se desbloquea ganando 2 en el nivel anterior"}</small></div>`; }).join("")
+    + `<small class="jr-nota">Podés jugar cualquier nivel; el recomendado es el que más te conviene para avanzar.</small>`;
+  $("#vc-nlog").textContent = `(${p.logros.length} de ${cat.logros.length})`;
+  $("#vc-logros").innerHTML = cat.logros.map(l => `<div class="jr-logro ${p.logros.includes(l.id)?"si":""}" title="${escH(l.desc)}"><span>${l.icono}</span><b>${l.nombre}</b><small>${l.desc}</small></div>`).join("");
+  $("#vc-rank").innerHTML = `<div class="vacio">Cargando ranking…</div>`;
+  const rk = await carApi("ranking?yo=" + encodeURIComponent(p.nombre));
+  $("#vc-rank").innerHTML = (rk.top && rk.top.length ? rk.top.map((x,i)=>`<div class="fila-r ${x.n===p.nombre?"yo":""}"><span>${["🥇","🥈","🥉"][i]||(i+1)+"."} <b>${escH(x.n)}</b></span><span>${fmt(x.p,0)} pts <small>· ${x.partidas} ${x.partidas===1?"partida":"partidas"}</small></span></div>`).join("")
+      : `<div class="vacio">Todavía nadie sumó esta semana. ¡Jugá con otros y arrancá primero!</div>`)
+    + (rk.miPos && rk.miPos > 20 ? `<div class="fila-r yo"><span>${rk.miPos}. <b>${escH(p.nombre)}</b></span><span>${fmt(rk.miPuntos,0)} pts</span></div>` : "")
+    + (rk.campeonPasada ? `<small class="jr-nota">Campeón de la semana pasada: 🏆 <b>${escH(rk.campeonPasada.n)}</b> con ${fmt(rk.campeonPasada.p,0)} pts.</small>` : "");
+}
+function pintarCarRes(r, red){
+  const el = $("#f-car");
+  if(!r){ el.hidden = !!CAR.perfil; if(!CAR.perfil) el.innerHTML = `🏆 <b>¿Querés guardar tus puntos?</b> Creá tu usuario en el menú y empezá tu carrera de inversor${red ? " (las partidas con otros suman al ranking semanal)" : ""}.`; return; }
+  el.hidden = false;
+  el.innerHTML = `<div class="jr-car-mas">+${r.puntos} <small>puntos</small></div>
+    <div class="jr-car-det">${r.detalle.map(([t,p])=>`<span>${t} <b>+${p}</b></span>`).join("")}</div>
+    <div>${r.rango.icono} ${r.subioRango ? `<b>¡Subiste a ${r.rango.nombre}!</b>` : r.rango.nombre} · ${fmt(r.total,0)} pts${r.semana!=null ? ` · esta semana en el ranking: <b>${fmt(r.semana,0)}</b>` : ""}</div>
+    ${r.nuevosLogros.length ? `<div class="jr-car-nuevos">${r.nuevosLogros.map(l=>`<span class="jr-logro si"><span>${l.icono}</span><b>${l.nombre}</b></span>`).join("")}</div>` : ""}
+    ${r.nivelNuevo ? `<div>⭐ Desbloqueaste <b>${CAR.cat ? CAR.cat.niveles[r.nivelNuevo] : r.nivelNuevo}</b>: es tu nivel recomendado ahora.</div>` : ""}`;
+  if(r.nuevosLogros.length || r.subioRango) SON.evento();
+}
+async function carReportar(res, prom){
+  $("#f-car").hidden = true;
+  if(!CAR.tk){ pintarCarRes(null, false); return; }
+  const y = yo(), pos = res.findIndex(x => x.j === y), rend = (res[pos].v / CAPITAL - 1) * 100;
+  const j = await carApi("partida", {tk:CAR.tk, nivel: G.pp ? "pp" : "prin", pos, rend, prom,
+    flags:{dividendo: (y.divs||0) > 0, salvada: !!G.salvada, diversif: (G.maxTen||0) >= 5}});
+  if(j.resultado){ CAR.perfil = j.perfil; pintarCar(); pintarCarRes(j.resultado, false); }
+}
+
 // ---------- chat y reacciones (multijugador)
 const escH = t => String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
 let CHAT_VISTOS = 0, CHAT_ULT = 0;
@@ -1293,6 +1425,7 @@ function finalRed(v){
   $("#f-movs").innerHTML = F.movs.map(a=>`<span>${a.t} <b class="${cls(a.mov)}">${pct(a.mov)}</b></span>`).join("");
   $("#v-juego").hidden = true; $("#v-sala").hidden = true; $("#v-inicio").hidden = true; $("#v-fin").hidden = false; document.body.classList.remove("jr-jugando"); window.scrollTo({top:0, behavior:"smooth"});
   SON.fin(F.ranking.length && F.ranking[0].nombre === mio);
+  pintarCarRes(v.carrera, true);
   SALIO = true; setTimeout(()=>{ if(WS){ try{ WS.close(); }catch(e){} } }, 1000);
 }
 
@@ -1409,6 +1542,7 @@ function planPP(L, n = PP_GIROS){
   return seq.map((t,i) => ({t, v: +pasos[t].shift().toFixed(2), ultimo: !seq.slice(i+1).includes(t)}));
 }
 function relatorPP(a, v, antes, cobro = 0){
+  if(!antes && invertido(yo(), a) && v < 0) G.salvada = true;
   const y = yo(), dif = (y.pos[a.t]||0)*a.px - antes, vendida = !antes && invertido(y,a), sube = v>0, num = fmt(Math.abs(v),2);
   let t = `🎲 <b class="${cls(v)}">${a.nom} ${sube?"subió":"bajó"} ${num}%</b><br>`;
   t += antes>0 ? `Tenías ${pesos(antes)} en ${a.nom}, así que <strong class="${cls(v)}">${sube?"ganaste":"perdiste"} ${pesos(Math.abs(dif))}</strong>.`
@@ -1471,6 +1605,7 @@ function mostrarGuia(){
 $("#pp-gsig").onclick = () => { GP++; mostrarGuia(); };
 $("#pp-gsalta").onclick = () => { GP = -1; mostrarGuia(); };
 $("#b-pp").onclick = () => { PP = true; nuevaPartida(); };
+carIniciar();
 const pintarSon = () => { const b = $("#b-son"); if(b){ b.textContent = SON.on ? "🔊" : "🔇"; b.title = SON.on ? "Silenciar el juego" : "Activar el sonido"; } };
 $("#b-son").onclick = () => { SON.poner(!SON.on); pintarSon(); }; pintarSon();
 $("#b-jugar").addEventListener("click", () => { PP = false; }, true);
