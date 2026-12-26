@@ -1403,7 +1403,12 @@ function textoGiro(u){
   const q = u.quien && u.quien.length ? u.quien.join(", ") : "";
   if(u.tipo==="div") $("#g-evento").innerHTML = `💰 <b class="up">${u.nom} paga ${u.pct}% de dividendos</b><br><small>${q ? "Cobran: "+q+". " : "Nadie la tiene. "}La acción ajusta ${u.pct}%.</small>`;
   else if(u.tipo==="susp") $("#g-evento").innerHTML = `⛔ <b class="down">${u.nom}: cotización suspendida</b><br><small>No se puede comprar ni vender en esta tanda.</small>`;
-  else $("#g-evento").innerHTML = `🎲 <b class="${cls(u.pct)}">${u.nom} ${u.pct>0?"+":""}${u.pct}%</b><br><small>${q ? "Le pega a: "+q : "Nadie la tiene"}</small>`;
+  else {
+    const mio = G && G.jug && G.jug[0] && (G.jug[0].pos[u.t]||0) > 0;
+    $("#g-evento").innerHTML = (u.div ? `<div class="jr-div">💰 <b>${u.nom} pagó dividendo</b>: $ ${fmt(u.div,2)} por acción. ${q ? "Cobran: "+q+"." : "Nadie la tenía."} La baja del precio incluye ese pago.</div>` : "")
+      + `🎲 <b class="${cls(u.pct)}">${u.nom} ${u.pct>0?"subió":"bajó"} ${fmt(Math.abs(u.pct),2)}%</b><br><small>${q ? "Le pega a: "+q : "Nadie la tiene"}${mio ? "" : " · podés comprarla abajo"}</small>`;
+    if(u.div) SON.evento();
+  }
 }
 function relojRed(v){
   clearInterval(reloj); const el = $("#g-reloj");
@@ -1437,7 +1442,6 @@ function finalRed(v){
 
 // ---------- sala de espera
 const OPC = [
-  ["eventos", "Eventos", [[true,"📣 Con eventos"],[false,"Sin eventos"]]],
   ["inicio", "Cartera inicial", [["azar","🎲 Al azar"],["propia","🛠️ La arma cada uno"]]],
   ["tanda", "Duración de cada tanda", [[45,"45 s"],[60,"1 min"],[90,"1½ min"],[120,"2 min"]]],
   ["giros", "Cantidad de giros", [[8,"8"],[12,"12"],[16,"16"]]],
@@ -1470,7 +1474,7 @@ async function listarSalas(){
   const j = await fetch(SRV + "/salas").then(r=>r.json()).catch(()=>null);
   if(!j){ $("#r-salas").innerHTML = `<div class="vacio">No se pudo conectar con el servidor del juego.</div>`; return; }
   const tanda = s => ({45:"45 s",60:"1 min",90:"1½ min",120:"2 min"})[s.opciones.tanda] || "";
-  $("#r-salas").innerHTML = j.salas.length ? j.salas.map(s=>`<div class="jr-sala"><span><b>Sala de ${s.host}</b><small>${s.jugadores} ${s.jugadores===1?"jugador":"jugadores"} · ${s.opciones.giros} giros · tandas de ${tanda(s)}${s.opciones.bots?" · con bots":""}${s.opciones.eventos?"":" · sin eventos"}</small></span><button class="jr-btn" data-c="${s.codigo}">Entrar</button></div>`).join("")
+  $("#r-salas").innerHTML = j.salas.length ? j.salas.map(s=>`<div class="jr-sala"><span><b>Sala de ${s.host}</b><small>${s.jugadores} ${s.jugadores===1?"jugador":"jugadores"} · ${s.opciones.giros} giros · tandas de ${tanda(s)}${s.opciones.bots?" · con bots":""}</small></span><button class="jr-btn" data-c="${s.codigo}">Entrar</button></div>`).join("")
     : `<div class="vacio">No hay salas públicas esperando ahora. Creá una o probá la partida rápida.</div>`;
   if(j.jugando) $("#r-salas").innerHTML += `<div class="vacio">🎲 ${j.jugando} ${j.jugando===1?"partida":"partidas"} en juego en este momento.</div>`;
 }
@@ -1514,7 +1518,7 @@ $("#tipo").addEventListener("click", e => { const b = e.target.closest("button")
 
 // ================= Primeros pasos =================
 function tarjetaPP(a){
-  const y = yo(), abierta = puedeOperar(); { const q = y.pos[a.t]||0, val = q*a.px, res = resultado(y,a);
+  const y = yo(), abierta = puedeOperar() && !a.susp; { const q = y.pos[a.t]||0, val = q*a.px, res = resultado(y,a);
     return `<div class="pp-card${G.sorteada===a.t?" sorteada":""}" data-t="${a.t}"><div class="pp-nom">${a.nom}<small>${a.t}</small></div>
       <div class="pp-px">${px2(a.px)}${a.veces?`<small class="${cls(a.juego)}">${pct(a.juego)}</small>`:""}</div>
       <div class="pp-ten">${q ? `Tenés <b>${pesos(val)}</b> acá<br><span class="${cls(res)}">${Math.abs(res)<1 ? "Sin cambios todavía" : (res>0?"Venís ganando ":"Venís perdiendo ") + pesos(Math.abs(res))}</span>` : (invertido(y,a) ? `Ya la vendiste: <span class="${cls(res)}">${res>=0?"ganaste":"perdiste"} ${pesos(Math.abs(res))}</span>` : "No tenés esta acción")}</div>
@@ -1523,7 +1527,7 @@ function tarjetaPP(a){
 function pintarPP(){ $("#pp-acc").innerHTML = G.acc.map(tarjetaPP).join(""); }
 // después de cada giro, el panel para decidir sobre la acción que salió aparece ahí mismo, sin bajar a buscarla
 function pintarDec(){
-  const s = !G.online && G.fase==="tanda" && G.sorteada && acc(G.sorteada), dec = $("#pp-dec");
+  const s = G.fase==="tanda" && G.sorteada && acc(G.sorteada), dec = $("#pp-dec");   // también en multijugador
   dec.hidden = !s; dec.innerHTML = s ? `<div class="pp-dec-tit">¿Qué hacés con ${s.nom}?</div>${tarjetaPP(s)}${G.pp ? "" : `<button class="jr-btn jr-mini pp-otra" data-hoja="${s.t}">Otra cantidad…</button>`}` : "";
 }
 const clickPP = e => { const h = e.target.closest("button[data-hoja]"); if(h && G && puedeOperar()) return abrirHoja(h.dataset.hoja);
