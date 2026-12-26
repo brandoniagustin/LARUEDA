@@ -464,6 +464,36 @@ main:not(.jr-pp) #pp-acc{display:none}
 }
 
 .jr-div{font-size:13.5px;margin-bottom:6px;padding-bottom:6px;border-bottom:1px dashed var(--line)} .jr-div b{font-size:inherit;color:var(--acc)}
+
+/* chat de la sala y reacciones (multijugador) */
+.jr-chat-btn{position:fixed;right:16px;bottom:20px;z-index:850;width:52px;height:52px;border-radius:50%;border:1px solid var(--line);background:var(--acc);color:#111;font-size:22px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.jr-chat-n{position:absolute;top:-4px;right:-4px;background:#e5484d;color:#fff;border-radius:999px;font-size:11px;font-weight:700;min-width:18px;height:18px;line-height:18px;padding:0 4px}
+.jr-chat{position:fixed;right:16px;bottom:20px;z-index:860;width:min(360px,calc(100vw - 24px));height:min(440px,60vh);display:flex;flex-direction:column;background:var(--panel,#151a23);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.45);overflow:hidden}
+.jr-chat[hidden],.jr-chat-btn[hidden]{display:none!important}
+.jr-chat-cab{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
+.jr-chat-cab button{background:none;border:0;color:var(--txt);font-size:16px;cursor:pointer}
+.jr-chat-lista{flex:1;overflow-y:auto;padding:8px 12px;display:flex;flex-direction:column;gap:6px;font-size:13.5px;line-height:1.35}
+.jr-chat-m{word-wrap:break-word} .jr-chat-m b{color:var(--acc)} .jr-chat-m.yo b{color:var(--up,#3ecf8e)}
+.jr-chat-vacio{color:var(--mut,#8a93a5);text-align:center;margin:auto 0}
+.jr-chat-aviso{padding:4px 12px;color:var(--mut,#8a93a5);font-size:11px}
+.jr-chat-form{display:flex;gap:6px;padding:8px;border-top:1px solid var(--line)}
+.jr-chat-form input{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:8px;color:var(--txt);padding:8px 10px;font-size:14px}
+.jr-reac{display:flex;gap:4px;justify-content:center;margin-top:8px;flex-wrap:wrap}
+.jr-reac[hidden]{display:none}
+.jr-reac button{background:var(--panel2,#1c2230);border:1px solid var(--line);border-radius:999px;font-size:17px;padding:2px 8px;cursor:pointer}
+.jr-reac button:disabled{opacity:.4}
+.jr-piz{position:relative}
+.jr-reac-capa{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.jr-reac-f{position:absolute;bottom:20%;font-size:30px;display:flex;flex-direction:column;align-items:center;animation:jrReac 2.6s ease-out forwards}
+.jr-reac-f small{font-size:10px;color:var(--txt);background:rgba(0,0,0,.55);border-radius:6px;padding:0 4px;white-space:nowrap}
+@keyframes jrReac{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:1;transform:translateY(-10px) scale(1.1)}100%{transform:translateY(-120px) scale(1);opacity:0}}
+@media (max-width:760px){
+  .jr-chat-btn{bottom:calc(140px + env(safe-area-inset-bottom));right:12px;width:46px;height:46px;font-size:19px}
+  body:not(.jr-jugando) .jr-chat-btn{bottom:20px}
+  .jr-chat{left:8px;right:8px;width:auto;bottom:calc(70px + env(safe-area-inset-bottom));height:55vh}
+  body:not(.jr-jugando) .jr-chat{bottom:12px}
+  .jr-reac button{font-size:15px;padding:2px 6px}
+}
 </style>
 </head>
 <body>
@@ -558,7 +588,9 @@ main:not(.jr-pp) #pp-acc{display:none}
 
   <section class="jr-ancho jr-juego" id="v-juego" data-tab="mercado" hidden>
     <div class="card jr-escena">
-      <div class="jr-piz"><div class="jr-piz-lbl">Acción sorteada</div><div class="jr-flaps" id="pizarra"></div><div class="jr-piz-nom" id="piz-nom">&nbsp;</div><div class="jr-tablero" id="tablero"></div></div>
+      <div class="jr-piz"><div class="jr-piz-lbl">Acción sorteada</div><div class="jr-flaps" id="pizarra"></div><div class="jr-piz-nom" id="piz-nom">&nbsp;</div><div class="jr-tablero" id="tablero"></div>
+        <div class="jr-reac" id="g-reac" hidden><button data-e="🚀">🚀</button><button data-e="📉">📉</button><button data-e="😱">😱</button><button data-e="😂">😂</button><button data-e="👏">👏</button><button data-e="🔥">🔥</button></div>
+        <div class="jr-reac-capa" id="g-reac-capa" aria-hidden="true"></div></div>
       <div class="jr-centro">
         <div class="jr-chips"><span>Giro <b id="g-giro">0 / 0</b></span><span>⏱ <b id="g-reloj">—</b></span><button class="jr-son" id="b-son" type="button" aria-label="Sonido">🔊</button></div>
         <div id="disp" class="jr-num">0,00%</div>
@@ -627,6 +659,14 @@ main:not(.jr-pp) #pp-acc{display:none}
     <div class="jr-movs" id="f-movs"></div>
     <button class="jr-btn jr-prim" id="b-otra">🎲 Jugar otra</button>
   </section>
+  <!-- chat de la sala (solo multijugador) -->
+  <button class="jr-chat-btn" id="chat-btn" type="button" hidden aria-label="Chat de la sala">💬<span class="jr-chat-n" id="chat-n" hidden>0</span></button>
+  <div class="jr-chat" id="chat" hidden role="dialog" aria-label="Chat de la sala">
+    <div class="jr-chat-cab"><b>💬 Chat de la sala</b><button type="button" id="chat-cerrar" aria-label="Cerrar">✕</button></div>
+    <div class="jr-chat-lista" id="chat-lista"></div>
+    <small class="jr-chat-aviso" id="chat-aviso">Sé respetuoso: no compartas datos personales. Los links, teléfonos e insultos se ocultan.</small>
+    <form class="jr-chat-form" id="chat-form" autocomplete="off"><input id="chat-txt" maxlength="140" placeholder="Escribí un mensaje…" aria-label="Mensaje"><button class="jr-btn jr-prim" type="submit">Enviar</button></form>
+  </div>
 </main>
 
 <footer>
@@ -1138,7 +1178,9 @@ function conectar(codigo){
   ws.onmessage = e => { let m; try{ m = JSON.parse(e.data); }catch(x){ return; }
     if(m.tipo==="estado") recibir(m.v);
     else if(m.tipo==="msg"){ if(G && G.online && !$("#v-juego").hidden) msg(m.texto, m.ok); else $("#s-estado").textContent = m.texto; }
-    else if(m.tipo==="error"){ SALIO = true; volverMenu(); estadoIni("⚠️ " + m.texto); } };
+    else if(m.tipo==="error"){ SALIO = true; volverMenu(); estadoIni("⚠️ " + m.texto); }
+    else if(m.tipo==="reac") mostrarReac(m.e, m.n);
+    else if(m.tipo==="chat-error") $("#chat-aviso").textContent = "⚠️ " + m.texto; };
   ws.onclose = () => { if(ws !== WS) return; clearInterval(PING);
     if(SALIO || (V && (V.fase==="fin" || V.fase==="cerrada"))) return;
     if(REINT++ < 8){ msg("Se cortó la conexión. Reconectando…"); $("#s-estado").textContent = "Reconectando…"; setTimeout(()=>{ if(!SALIO && ws===WS) reconectar(); }, 1500*REINT); }
@@ -1147,11 +1189,41 @@ function conectar(codigo){
 function reconectar(){ const c = SALA, g = G, v = V; conectar(c); G = g; V = v; }   // mantiene lo que se ve mientras vuelve
 function salirRed(){ SALIO = true; clearInterval(PING); if(WS){ try{ WS.close(); }catch(e){} } WS = null; SALA = null;
   try{ if(location.search.includes("sala=")) history.replaceState(null, "", location.pathname); }catch(e){} }
-function volverMenu(){ clearInterval(reloj); cerrarHoja(); ["#v-sala","#v-juego","#v-fin"].forEach(x=>$(x).hidden = true); $("#v-inicio").hidden = false; document.body.classList.remove("jr-jugando"); G = null; }
+// ---------- chat y reacciones (multijugador)
+const escH = t => String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+let CHAT_VISTOS = 0, CHAT_ULT = 0;
+function pintarChat(v){
+  const on = !!(v && v.opciones && v.opciones.chat && v.fase !== "cerrada"), abierto = !$("#chat").hidden;
+  $("#chat-btn").hidden = !on || abierto; if(!on){ $("#chat").hidden = true; }
+  $("#g-reac").hidden = !(v && ["sorteo","tanda","previa","espera-giro"].includes(v.fase));
+  if(!on) return;
+  const L = v.chat || [], ult = L.length ? L[L.length-1].ts : 0;
+  if(ult !== CHAT_ULT){
+    CHAT_ULT = ult; const lista = $("#chat-lista"), abajo = lista.scrollHeight - lista.scrollTop - lista.clientHeight < 40;
+    lista.innerHTML = L.length ? L.map(m => `<div class="jr-chat-m${m.yo?" yo":""}"><b>${escH(m.n)}</b> ${escH(m.t)}</div>`).join("") : `<div class="jr-chat-vacio">Todavía no hay mensajes. ¡Saludá!</div>`;
+    if(abajo || abierto) lista.scrollTop = lista.scrollHeight;
+  }
+  const nuevos = L.filter(m => !m.yo && m.ts > CHAT_VISTOS).length;
+  if(abierto) CHAT_VISTOS = ult;
+  const n = $("#chat-n"); n.hidden = abierto || !nuevos; n.textContent = nuevos > 9 ? "9+" : nuevos;
+}
+$("#chat-btn").onclick = () => { $("#chat").hidden = false; $("#chat-btn").hidden = true; CHAT_VISTOS = CHAT_ULT; pintarChat(V); const l = $("#chat-lista"); l.scrollTop = l.scrollHeight; setTimeout(()=>$("#chat-txt").focus(), 50); };
+$("#chat-cerrar").onclick = () => { $("#chat").hidden = true; pintarChat(V); };
+$("#chat-form").onsubmit = e => { e.preventDefault(); const t = $("#chat-txt").value.trim(); if(!t) return;
+  enviar({op:"chat", texto:t}); $("#chat-txt").value = ""; $("#chat-aviso").textContent = "Sé respetuoso: no compartas datos personales. Los links, teléfonos e insultos se ocultan."; };
+$("#g-reac").addEventListener("click", e => { const b = e.target.closest("button[data-e]"); if(!b) return;
+  enviar({op:"reac", e:b.dataset.e}); b.disabled = true; setTimeout(()=>b.disabled = false, 900); });
+function mostrarReac(e, n){
+  const capa = $("#g-reac-capa"); if(!capa) return;
+  const d = document.createElement("span"); d.className = "jr-reac-f"; d.innerHTML = `${escH(e)}<small>${escH(n)}</small>`;
+  d.style.left = (10 + Math.random()*75) + "%"; capa.appendChild(d); setTimeout(() => d.remove(), 2600);
+}
+function volverMenu(){ clearInterval(reloj); cerrarHoja(); $("#chat").hidden = true; $("#chat-btn").hidden = true; $("#g-reac").hidden = true; CHAT_ULT = 0; CHAT_VISTOS = 0; ["#v-sala","#v-juego","#v-fin"].forEach(x=>$(x).hidden = true); $("#v-inicio").hidden = false; document.body.classList.remove("jr-jugando"); G = null; }
 
 // llega una foto de la sala: espera, previa, sorteo (animación), tanda, entre giros, fin
 function recibir(v){
   if(v.ahora) SKEW = v.ahora - Date.now();
+  pintarChat(v);
   if(ANIM){ PEND = v; return; }
   V = v;
   if(v.fase==="espera") return pintarSala(v);
@@ -1231,6 +1303,7 @@ const OPC = [
   ["tanda", "Duración de cada tanda", [[45,"45 s"],[60,"1 min"],[90,"1½ min"],[120,"2 min"]]],
   ["giros", "Cantidad de giros", [[8,"8"],[12,"12"],[16,"16"]]],
   ["bots", "Bots", [[false,"Sin bots"],[true,"🤖 Con 3 bots"]]],
+  ["chat", "Chat", [[true,"💬 Activado"],[false,"Apagado"]]],
 ];
 function pintarSala(v){
   $("#v-inicio").hidden = true; $("#v-juego").hidden = true; $("#v-fin").hidden = true; $("#v-sala").hidden = false; document.body.classList.remove("jr-jugando");
