@@ -523,6 +523,12 @@ main:not(.jr-pp) #pp-acc{display:none}
 #vc-niv .fila-r small,#vc-rank .fila-r small{display:inline;margin:0;color:var(--mut,#8a93a5)}
 #vc-niv .fila-r.yo,#vc-rank .fila-r.yo{color:var(--acc)}
 #v-car .cab{display:flex;align-items:center;gap:10px} #v-car .cab .jr-btn{margin-left:auto}
+/* celular: que las reacciones no ensanchen la pizarra y el número siempre entre en su cuadro */
+@media (max-width:760px){
+  .jr-reac{max-width:150px;margin-left:auto;margin-right:auto;gap:4px}
+  .jr-reac button{font-size:14px;padding:1px 6px}
+  .jr-escena #disp{font-size:clamp(18px,7vw,28px);white-space:nowrap;overflow:hidden;min-width:0}
+}
 </style>
 </head>
 <body>
@@ -1325,7 +1331,7 @@ async function carReportar(res, prom){
 const escH = t => String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
 let CHAT_VISTOS = 0, CHAT_ULT = 0;
 function pintarChat(v){
-  const on = !!(v && v.opciones && v.opciones.chat && v.fase !== "cerrada"), abierto = !$("#chat").hidden;
+  const on = !!(v && v.opciones && v.opciones.chat && !["cerrada","fin"].includes(v.fase)) && !SALIO, abierto = !$("#chat").hidden;   // al terminar la partida se cierra la conexión: el chat se va
   $("#chat-btn").hidden = !on || abierto; if(!on){ $("#chat").hidden = true; }
   $("#g-reac").hidden = !(v && ["sorteo","tanda","previa","espera-giro"].includes(v.fase));
   if(!on) return;
