@@ -30,4 +30,11 @@ while (S.fase !== "fin") {
 }
 ok(giros === 8, "8 giros"); ok(eventos <= 2, "máx 2 eventos");
 const vf = M.vista(S, "a"); ok(vf.final && vf.final.ranking.length === 5 && vf.acc[0].cie > 0, "final");
+// chat: filtro, frecuencia y apagado por el anfitrión
+ok(M.chatear(S, "a", "hola che, vamos YPF 🚀", 1000).ok, "chat ok");
+ok(!M.chatear(S, "a", "otro", 1500).ok, "chat frecuencia");
+ok(M.chatear(S, "b", "sos un pelotudo, entrá a www.estafa.com o llamá al 11 5555 4444", 1000).ok, "chat b");
+const ult = S.chat[S.chat.length - 1].t; ok(!/pelotudo|estafa|5555/.test(ult) && /\[link\]/.test(ult) && /\[número\]/.test(ult), "chat filtra: " + ult);
+ok(M.vista(S, "a").chat.length === 2 && M.vista(S, "a").chat[0].yo && !M.vista(S, "b").chat[0].yo, "chat en la vista");
+S.opciones.chat = false; ok(!M.chatear(S, "a", "hola", 9e9).ok && M.vista(S, "a").chat.length === 0, "chat apagado");
 console.log("OK · día", S.D, "· eventos", eventos, "· ranking:", vf.final.ranking.map(x => `${x.nombre} ${Math.round(x.valor)}`).join(" | "));
