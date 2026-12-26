@@ -50,4 +50,5 @@ for (let k = 0; k < 3; k++) rc = C.aplicarPartida(u, {nivel: "red", pos: 0, n: 3
 ok(u.logros.includes("racha3") && u.logros.includes("red_gana") && rc.rango.nombre !== "Aprendiz", "racha y rango: " + u.puntos + " " + rc.rango.nombre);
 ok(C.semanaDe(Date.parse("2026-12-26T15:00:00-03:00")) === "2026-12-21" && C.semanaDe(Date.parse("2026-12-28T01:00:00-03:00")) === "2026-12-28", "semana");
 ok(!JSON.stringify(M.vista(S, "a").final.ranking).includes('"id"'), "final sin ids");
+ok(M.limpiarTexto("probá con entrar a mercadocontado.com.ar/LARUEDA ya") === "probá con entrar a [link] ya", "link .com.ar: " + M.limpiarTexto("probá con entrar a mercadocontado.com.ar/LARUEDA ya"));
 console.log("OK carrera · puntos", u.puntos, "·", C.rangoDe(u.puntos).nombre, "· logros", u.logros.length);
