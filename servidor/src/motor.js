@@ -195,7 +195,7 @@ export function limpiarTexto(t) {
   t = String(t || "").replace(/[\u0000-\u001f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, CHAT_MAX);
   t = t.replace(/\b[\w.+-]+@[\w-]+\.[\w.]+\b/g, "[mail]")
        .replace(/(https?:\/\/|www\.)\S+/gi, "[link]")
-       .replace(/\b[\w-]+\.(com|ar|net|org|io|gg|ly|me|tv|app|xyz|link|site|info)(\/\S*)?\b/gi, "[link]")
+       .replace(/\b(?:[\w-]+\.)+(?:com|ar|net|org|io|gg|ly|me|tv|app|xyz|link|site|info|uy|cl|es)\b(?:\/\S*)?/gi, "[link]")
        .replace(/(\+?\d[\d\s-]{6,}\d)/g, "[número]");
   const malas = new Set(MALAS.map(norm));
   t = t.split(" ").map(w => { const n = norm(w.replace(/[^\p{L}\p{N}@$!]/gu, "")); return n && [...malas].some(m => n === m || (m.length >= 5 && n.includes(m))) ? w[0] + "•".repeat(Math.max(2, w.length - 1)) : w; }).join(" ");
