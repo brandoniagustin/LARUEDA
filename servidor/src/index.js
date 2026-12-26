@@ -118,6 +118,19 @@ export class Sala extends DurableObject {
       if (M.todosListos(S)) { await this.guardar(); return this.finDeTanda(); }
     }
     else if (m.op === "ping") return ws.send(JSON.stringify({tipo: "pong"}));
+    else if (m.op === "chat") {
+      const r = M.chatear(S, id, m.texto);
+      if (!r.ok) return r.error ? ws.send(JSON.stringify({tipo: "chat-error", texto: r.error})) : undefined;
+      await this.guardar(); return this.difundir();
+    }
+    else if (m.op === "reac") {   // reacciones al giro: no se guardan, se reenvían a todos
+      const j = S.jugadores.find(x => x.id === id && !x.bot);
+      if (!j || !M.REACCIONES.includes(m.e) || !["sorteo", "tanda", "espera-giro", "previa"].includes(S.fase)) return;
+      this.reac = this.reac || {}; const ahora = Date.now();
+      if (ahora - (this.reac[id] || 0) < 800) return; this.reac[id] = ahora;
+      for (const w of this.ctx.getWebSockets()) { try { w.send(JSON.stringify({tipo: "reac", e: m.e, n: j.nombre})); } catch {} }
+      return;
+    }
     else return;
     await this.guardar(); this.difundir(); await this.avisarLobby();
   }

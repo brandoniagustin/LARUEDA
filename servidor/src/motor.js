@@ -6,7 +6,7 @@ export const PCTS = [-10, -7, -5, -3, -1, 1, 3, 5, 7, 10];
 export const P_EVENTO = 0.15, MAX_EVENTOS = 2;
 export const BOTS = [{id: "bot-toro", nombre: "Bot Toro 🐂"}, {id: "bot-oso", nombre: "Bot Oso 🐻"}, {id: "bot-paciente", nombre: "Bot Paciente 🐢"}];
 
-export const OPCIONES_BASE = {eventos: true, inicio: "azar", tanda: 60, giros: 12, bots: false};
+export const OPCIONES_BASE = {eventos: true, inicio: "azar", tanda: 60, giros: 12, bots: false, chat: true};
 
 const azar = (n, rnd) => Math.floor(rnd() * n);
 const mezclar = (a, rnd) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = azar(i + 1, rnd); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -14,7 +14,7 @@ const mezclar = (a, rnd) => { a = [...a]; for (let i = a.length - 1; i > 0; i--)
 // ---------- armado de la partida
 export function nuevaSala(codigo, publica, opciones) {
   return {codigo, publica, opciones: limpiarOpciones(opciones), fase: "espera", jugadores: [], host: null,
-          giro: 0, acc: [], log: [], ultimo: null, eventos: 0, ultEv: -1, ultTipo: null, creada: Date.now()};
+          giro: 0, acc: [], log: [], ultimo: null, eventos: 0, ultEv: -1, ultTipo: null, creada: Date.now(), chat: []};
 }
 
 export function limpiarOpciones(o = {}) {
@@ -24,6 +24,7 @@ export function limpiarOpciones(o = {}) {
   if ([45, 60, 90, 120].includes(+o.tanda)) r.tanda = +o.tanda;
   if ([8, 12, 16].includes(+o.giros)) r.giros = +o.giros;
   if (typeof o.bots === "boolean") r.bots = o.bots;
+  if (typeof o.chat === "boolean") r.chat = o.chat;
   return r;
 }
 
@@ -177,9 +178,37 @@ export function vista(S, id) {
       rend: j.pesos != null ? (valor(S, j) / CAPITAL - 1) * 100 : 0})),
     acc: S.acc.map(a => ({t: a.t, nom: a.nom, px: a.px, juego: a.juego, veces: a.veces, susp: a.susp, ant: a.ant})),
   };
+  v.chat = S.opciones.chat ? (S.chat || []).slice(-CHAT_GUARDA).map(m => ({n: m.n, t: m.t, ts: m.ts, yo: m.id === id})) : [];
   if (yo && yo.pesos != null) v.yo = {nombre: yo.nombre, pesos: yo.pesos, pos: yo.pos, costo: yo.costo, inv: yo.inv, real: yo.real, listo: yo.listo};
   if (S.fase === "fin") { v.final = S.final; v.acc.forEach((a, i) => { a.cie = S.acc[i].cie; a.mov = S.acc[i].mov; }); }
   return v;
+}
+
+// ---------- chat de la sala: texto libre con filtro (insultos, links, teléfonos y mails), largo y frecuencia limitados
+export const CHAT_MAX = 140, CHAT_GUARDA = 40, REACCIONES = ["🚀", "📉", "😱", "😂", "👏", "🔥"];
+const MALAS = ["puta", "puto", "putos", "putas", "mierda", "concha", "conchuda", "pija", "verga", "chota", "choto", "pelotudo", "pelotuda",
+  "forro", "forra", "hdp", "hijodeputa", "trolo", "trola", "maricon", "puton", "garca", "culiado", "culiao", "cagon", "orto", "sorete",
+  "mogolico", "mogolica", "retrasado", "pajero", "pajera", "sudaca", "nazi", "conchudo", "conchuda", "pelotudez"];
+const norm = w => w.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[0@]/g, "o").replace(/[1!]/g, "i").replace(/3/g, "e").replace(/4/g, "a").replace(/5\$/g, "s").replace(/(.)\1+/g, "$1");
+export function limpiarTexto(t) {
+  t = String(t || "").replace(/[\u0000-\u001f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, CHAT_MAX);
+  t = t.replace(/\b[\w.+-]+@[\w-]+\.[\w.]+\b/g, "[mail]")
+       .replace(/(https?:\/\/|www\.)\S+/gi, "[link]")
+       .replace(/\b[\w-]+\.(com|ar|net|org|io|gg|ly|me|tv|app|xyz|link|site|info)(\/\S*)?\b/gi, "[link]")
+       .replace(/(\+?\d[\d\s-]{6,}\d)/g, "[número]");
+  const malas = new Set(MALAS.map(norm));
+  t = t.split(" ").map(w => { const n = norm(w.replace(/[^\p{L}\p{N}@$!]/gu, "")); return n && [...malas].some(m => n === m || (m.length >= 5 && n.includes(m))) ? w[0] + "•".repeat(Math.max(2, w.length - 1)) : w; }).join(" ");
+  return t;
+}
+export function chatear(S, id, texto, ahora = Date.now()) {
+  if (!S.opciones.chat) return {ok: false, error: "El anfitrión apagó el chat de esta sala."};
+  const j = S.jugadores.find(x => x.id === id && !x.bot); if (!j) return {ok: false, error: "No estás en la sala."};
+  const t = limpiarTexto(texto); if (!t) return {ok: false, error: ""};
+  j.chatTs = (j.chatTs || []).filter(x => ahora - x < 20000);
+  if (j.chatTs.length >= 5 || (j.chatTs.length && ahora - j.chatTs[j.chatTs.length - 1] < 1500)) return {ok: false, error: "Esperá un poquito antes de mandar otro mensaje."};
+  j.chatTs.push(ahora);
+  S.chat = S.chat || []; S.chat.push({id, n: j.nombre, t, ts: ahora}); if (S.chat.length > CHAT_GUARDA) S.chat.shift();
+  return {ok: true};
 }
 
 export function resumenLobby(S) {
