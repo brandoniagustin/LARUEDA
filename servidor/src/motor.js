@@ -50,27 +50,46 @@ export function salir(S, id) {
   }
 }
 
-// historia: {fechas:[...], acciones:{T:{nombre, cierre:[...]}}}
+// historia: {fechas:[...], acciones:{T:{nombre, cierre:[...], crudo:[...]}}, eventos:{T:[{f, tipo, monto}]}}
+// Los giros son el día real en pedacitos: cada acción sale al menos una vez y sus giros suman exactamente lo que hizo ese día,
+// así que el último precio del juego es el cierre real. Precios reales (sin ajustar) y dividendos reales si los hubo ese día.
 export function empezar(S, historia, rnd = Math.random) {
-  const F = historia.fechas, tick = Object.keys(historia.acciones);
-  let lista = [], D, A;
-  for (let intento = 0; intento < 8 && lista.length < 8; intento++) {
-    const i = 1 + azar(F.length - 1, rnd); D = F[i]; A = F[i - 1]; lista = [];
+  const F = historia.fechas, tick = Object.keys(historia.acciones), EV = historia.eventos || {};
+  const nAcc = Math.min(N_ACCIONES, S.opciones.giros), minimo = Math.min(8, nAcc);
+  let mejor = null;
+  for (let intento = 0; intento < 10; intento++) {
+    const i = 1 + azar(F.length - 1, rnd), D = F[i], A = F[i - 1], lista = [];
     for (const t of mezclar(tick, rnd)) {
-      if (lista.length >= N_ACCIONES) break;
-      const c = historia.acciones[t].cierre, ant = c[i - 1], cie = c[i];
+      if (lista.length >= nAcc) break;
+      const x = historia.acciones[t], ev = (EV[t] || []).find(e => e.f === D);
+      if (ev && ev.tipo !== "div") continue;                                    // split u otro ajuste: no juega ese día
+      const cr = x.crudo || [], usaC = cr[i - 1] > 0 && cr[i] > 0;
+      const ant = usaC ? cr[i - 1] : x.cierre[i - 1], cie = usaC ? cr[i] : x.cierre[i];
       if (!(ant > 0) || !(cie > 0)) continue;
-      const mov = (cie / ant - 1) * 100; if (Math.abs(mov) > 35) continue;   // descarta datos raros (splits, errores)
-      lista.push({t, nom: historia.acciones[t].nombre, ant, cie, mov, px: ant, juego: 0, veces: 0, susp: false});
+      const mov = (cie / ant - 1) * 100; if (Math.abs(mov) > 35) continue;   // descarta datos raros
+      lista.push({t, nom: x.nombre, ant, cie, mov, px: ant, juego: 0, veces: 0, susp: false, div: ev && usaC ? ev.monto : 0});
     }
+    const mueve = lista.length >= minimo ? lista.reduce((s2, x) => s2 + Math.abs(x.mov), 0) / lista.length : -1;
+    if (!mejor || mueve > mejor.mueve) mejor = {mueve, lista, D, A};
+    if (mueve >= 1.5) break;                                                   // un día con movimiento, para que los giros no queden chatos
   }
-  if (lista.length < 8) return {ok: false, error: "No se pudo sortear una rueda con datos completos."};
-  S.D = D; S.A = A; S.acc = lista;
+  if (!mejor || mejor.mueve < 0) return {ok: false, error: "No se pudo sortear una rueda con datos completos."};
+  S.D = mejor.D; S.A = mejor.A; S.acc = mejor.lista; S.plan = planGiros(S.acc, S.opciones.giros, rnd);
   if (S.opciones.bots) BOTS.forEach(b => { if (!S.jugadores.some(j => j.id === b.id)) S.jugadores.push({...b, bot: true, conectado: true, listo: true}); });
   S.jugadores.forEach(j => cartera(S, j, !j.bot && S.opciones.inicio === "propia", rnd));
   S.fase = "previa"; S.giro = 0; S.log = [];
   anotar(S, `Se sorteó una rueda. Arrancan todos con $ ${fmt(CAPITAL)}.`);
   return {ok: true};
+}
+
+export function planGiros(L, n, rnd = Math.random) {
+  const ts = L.map(a => a.t), extra = Array.from({length: Math.max(0, n - ts.length)}, () => ts[azar(ts.length, rnd)]);
+  let seq, k = 0; do { seq = mezclar([...ts, ...extra], rnd); } while (k++ < 50 && seq.some((t, i) => i && seq[i - 1] === t));
+  const pasos = {};
+  L.forEach(a => { const m = seq.filter(t => t === a.t).length, R = a.cie / a.ant, p = [];
+    for (let i = 0; i < m - 1; i++) { const e = (1.5 + rnd() * 2.5) * (rnd() < 0.5 ? -1 : 1); p.push(a.mov / m + e); }
+    const hecho = p.reduce((x, y) => x * (1 + y / 100), 1); p.push((R / hecho - 1) * 100); pasos[a.t] = p; });
+  return seq.map((t, i) => ({t, v: +pasos[t].shift().toFixed(2), ultimo: !seq.slice(i + 1).includes(t)}));
 }
 
 function cartera(S, j, propia, rnd) {
@@ -81,34 +100,21 @@ function cartera(S, j, propia, rnd) {
     j.pos[a.t] = q; j.costo[a.t] = q * a.ant; j.inv[a.t] = q * a.ant; j.pesos -= q * a.ant; });
 }
 
-// ---------- giro: sortea acción y % (o evento) y lo aplica a todos
+// ---------- giro: sale la acción que toca en el plan y hace su pedazo real del día (con dividendo real si lo pagó)
 export function girar(S, rnd = Math.random) {
   S.acc.forEach(x => x.susp = false);
-  const a = S.acc[azar(S.acc.length, rnd)];
-  const evento = S.opciones.eventos && S.giro > 0 && S.eventos < MAX_EVENTOS && S.ultEv !== S.giro && rnd() < P_EVENTO;
+  const paso = S.plan[S.giro], a = S.acc.find(x => x.t === paso.t);
   S.giro++; a.veces++;
   const quien = S.jugadores.filter(j => (j.pos[a.t] || 0) > 0);
-  let u;
-  if (evento) {
-    S.eventos++; S.ultEv = S.giro;
-    const div = S.ultTipo === "susp" || (S.ultTipo !== "div" && rnd() < 0.65); S.ultTipo = div ? "div" : "susp";
-    if (div) {
-      const d = 2 + azar(5, rnd);
-      quien.forEach(j => { const cobro = j.pos[a.t] * a.px * d / 100; j.pesos += cobro; j.real[a.t] = (j.real[a.t] || 0) + cobro; j.divs += cobro; });
-      a.px = a.px * (1 - d / 100); a.juego = (a.px / a.ant - 1) * 100;
-      u = {t: a.t, nom: a.nom, tipo: "div", pct: d, quien: quien.map(j => j.nombre)};
-      anotar(S, `Giro ${S.giro}: 📣 <b>${a.nom} pagó ${d}% de dividendos</b> en efectivo; la acción ajustó.`);
-    } else {
-      a.susp = true;
-      u = {t: a.t, nom: a.nom, tipo: "susp", quien: quien.map(j => j.nombre)};
-      anotar(S, `Giro ${S.giro}: 📣 <b>${a.nom} suspendida</b>: no opera en esta tanda.`);
-    }
-  } else {
-    const v = PCTS[azar(PCTS.length, rnd)];
-    a.px = a.px * (1 + v / 100); a.juego = (a.px / a.ant - 1) * 100;
-    u = {t: a.t, nom: a.nom, tipo: "pct", pct: v, quien: quien.map(j => j.nombre)};
-    anotar(S, `Giro ${S.giro}: <b>${a.nom} (${a.t}) ${v > 0 ? "+" : ""}${v}%</b>${a.veces > 1 ? ` (salió ${a.veces} veces)` : ""}.`);
+  let div = 0;
+  if (a.div > 0 && !a.divPagado) {
+    a.divPagado = true; div = a.div;
+    quien.forEach(j => { const c = j.pos[a.t] * a.div; j.pesos += c; j.real[a.t] = (j.real[a.t] || 0) + c; j.divs += c; });
+    anotar(S, `Giro ${S.giro}: 💰 <b>${a.nom} pagó dividendo</b>: $ ${fmt(a.div, 2)} por acción.`);
   }
+  a.px = paso.ultimo ? a.cie : a.px * (1 + paso.v / 100); a.juego = (a.px / a.ant - 1) * 100;
+  const u = {t: a.t, nom: a.nom, tipo: "pct", pct: paso.v, div, quien: quien.map(j => j.nombre)};
+  anotar(S, `Giro ${S.giro}: <b>${a.nom} (${a.t}) ${paso.v > 0 ? "+" : ""}${fmt(paso.v, 2)}%</b>${a.veces > 1 ? ` (salió ${a.veces} veces)` : ""}.`);
   S.ultimo = u; S.fase = "sorteo";
   S.jugadores.forEach(j => j.listo = !!j.bot);
   return u;
