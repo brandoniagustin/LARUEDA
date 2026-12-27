@@ -181,11 +181,14 @@ main.jr{grid-template-columns:minmax(0,1fr)}
 .up{color:var(--up)} .down,.dn{color:var(--down)}
 
 /* instrucciones paso a paso */
-.jr-pasos{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
-.jr-paso{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--panel2)}
-.jr-paso svg{width:100%;max-width:240px;height:auto;margin:0 auto;display:block}
-.jr-paso b{font-size:15px;color:var(--txt)} .jr-paso p{margin:4px 0 0;font-size:13.5px;line-height:1.55;color:var(--mut)} .jr-paso p b{font-size:inherit}
-.jr-pasos-nav{display:none}
+.jr-pasos{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;scrollbar-width:none} .jr-pasos::-webkit-scrollbar{display:none}
+.jr-paso{display:flex;flex-direction:column;gap:0;border:1px solid var(--line);border-radius:16px;padding:0;overflow:hidden;background:var(--panel2)}
+.jr-paso img{display:block;width:100%;height:auto;aspect-ratio:16/11;object-fit:cover;object-position:top;border-bottom:1px solid var(--line);background:#0d1117}
+.jr-paso > div{padding:14px 16px 16px}
+.jr-pill{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.06em;color:#d6a84b;border:1px solid rgba(214,168,75,.5);background:rgba(214,168,75,.14);border-radius:99px;padding:2px 10px;margin-bottom:8px}
+.jr-paso svg{width:100%;max-width:240px;height:auto;margin:12px auto 0;display:block}
+.jr-paso b{font-size:15px;color:var(--txt)} .jr-paso > div > b{display:block;font-size:17px;font-weight:800;line-height:1.25} .jr-paso p{margin:4px 0 0;font-size:13.5px;line-height:1.55;color:var(--mut)} .jr-paso p b{font-size:inherit}
+.jr-pasos-nav{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:12px}
 .i-card{fill:var(--bg);stroke:var(--line)} .i-card2{fill:var(--panel2);stroke:var(--line)}
 .i-acc{fill:var(--acc)} .i-mut{fill:var(--mut)} .i-up{fill:var(--up)} .i-cel{fill:#2b4c7e} .i-cel2{fill:#1f3a5f}
 .i-upbg{fill:rgba(47,191,113,.16);stroke:rgba(47,191,113,.5)} .i-dnbg{fill:rgba(240,97,109,.16);stroke:rgba(240,97,109,.5)} .i-accbg{fill:rgba(214,168,75,.16);stroke:rgba(214,168,75,.5)}
@@ -537,6 +540,20 @@ main:not(.jr-pp) #pp-acc{display:none}
 .t-flaps i.o{color:#d6a84b} .t-flaps i.sep{margin-left:.3em} .t-flaps i.gira{color:#8b97a6}
 @media (max-width:1000px){ .acab .acab-h .t-flaps{font-size:28px} }
 .jr-video{margin:0 auto 16px;max-width:400px;text-align:center} .jr-video video{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line);background:#0d1117} .jr-video figcaption{margin-top:8px;font-size:13px;color:var(--mut)} .jr-video b{color:var(--txt)}
+
+/* instrucciones como diapositivas: en PC la captura a la izquierda y el texto a la derecha */
+.jr-paso{flex:0 0 100%;scroll-snap-align:center;box-sizing:border-box;flex-direction:row;align-items:stretch}
+.jr-paso img{width:58%;flex:0 0 58%;border-bottom:0;border-right:1px solid var(--line)}
+.jr-paso > div{flex:1;display:flex;flex-direction:column;justify-content:center;padding:28px 32px}
+.jr-paso > div > b{font-size:26px;line-height:1.2} .jr-paso p{font-size:15.5px;line-height:1.6;margin-top:10px} .jr-pill{font-size:12px}
+.jr-paso svg{max-width:300px;flex:0 0 40%;align-self:center;margin:20px}
+@media (max-width:760px){
+  .jr-paso{flex-direction:column} .jr-paso img{width:100%;flex:none;border-right:0;border-bottom:1px solid var(--line)}
+  .jr-paso > div{padding:14px 16px 16px;justify-content:flex-start} .jr-paso > div > b{font-size:18px} .jr-paso p{font-size:14px;margin-top:4px}
+}
+#p-dots{display:flex;gap:6px} #p-dots i{width:8px;height:8px;border-radius:50%;background:var(--line)} #p-dots i.on{background:var(--acc)}
+.jr-pill{align-self:flex-start}
+@media (min-width:761px){ .jr-paso img{width:50%;flex:0 0 50%;max-width:600px} }
 </style>
 </head>
 <body>
@@ -553,40 +570,40 @@ main:not(.jr-pp) #pp-acc{display:none}
       <figcaption>▶ <b>Mirá el tutorial</b> · una partida de Primeros pasos, paso a paso (1:46)</figcaption></figure>
     <div class="jr-pasos" id="pasos">
       <div class="jr-paso">
-        <svg viewBox="0 0 240 150" aria-hidden="true"><rect x="60" y="22" width="120" height="108" rx="12" class="i-card"/><rect x="60" y="22" width="120" height="30" rx="12" class="i-acc"/><rect x="60" y="40" width="120" height="12" class="i-acc"/><circle cx="88" cy="16" r="5" class="i-mut"/><circle cx="152" cy="16" r="5" class="i-mut"/><text x="120" y="108" text-anchor="middle" class="i-big">?</text><text x="120" y="43" text-anchor="middle" class="i-tag">DÍA SORTEADO</text></svg>
-        <div><b>1 · Se sortea un día real de la bolsa</b><p>El juego elige al azar una rueda de los últimos dos años, con los <b>precios reales</b> que se negociaron en BYMA. Nadie sabe qué día es: se revela al final.</p></div>
+        <img src="pasos/p1.jpg" alt="Pizarra vacía al empezar, con el día oculto" loading="lazy" width="640" height="440">
+        <div><span class="jr-pill">PASO 1</span><b>Se sortea un día real de la bolsa</b><p>El juego elige al azar una rueda de los últimos dos años, con los <b>precios reales</b> que se negociaron en BYMA. Nadie sabe qué día es: se revela al final.</p></div>
       </div>
       <div class="jr-paso">
-        <svg viewBox="0 0 240 150" aria-hidden="true"><circle cx="85" cy="75" r="50" class="i-acc"/><path d="M85 75 L85 25 A50 50 0 0 1 132.5 59.5 Z" class="i-cel"/><path d="M85 75 L132.5 59.5 A50 50 0 0 1 104 121 Z" class="i-up"/><path d="M85 75 L104 121 A50 50 0 0 1 36 87 Z" class="i-cel2"/><rect x="150" y="40" width="12" height="12" rx="3" class="i-up"/><text x="168" y="51" class="i-txt">Acciones</text><rect x="150" y="66" width="12" height="12" rx="3" class="i-acc"/><text x="168" y="77" class="i-txt">Pesos</text><text x="146" y="108" class="i-txt" style="font-weight:800">$ 10.000.000</text></svg>
-        <div><b>2 · Arrancás con $ 10.000.000</b><p>Armás tu cartera con acciones del panel líder antes del primer giro, o arrancás con una <b>al azar</b> (70% en acciones y 30% en pesos). Todo arranca al precio de cierre del día anterior; lo que no invertís queda en pesos.</p></div>
+        <img src="pasos/p2.jpg" alt="Lista de acciones con los botones para comprar" loading="lazy" width="640" height="440">
+        <div><span class="jr-pill">PASO 2</span><b>Arrancás con $&nbsp;10.000.000</b><p>Armás tu cartera con acciones del panel líder antes del primer giro, o arrancás con una <b>al azar</b> (70% en acciones y 30% en pesos). Todo arranca al precio de cierre del día anterior; lo que no invertís queda en pesos.</p></div>
       </div>
       <div class="jr-paso">
-        <svg viewBox="0 0 240 150" aria-hidden="true"><rect x="10" y="40" width="34" height="50" rx="5" class="i-flap"/><rect x="48" y="40" width="34" height="50" rx="5" class="i-flap"/><rect x="86" y="40" width="34" height="50" rx="5" class="i-flap"/><rect x="124" y="40" width="34" height="50" rx="5" class="i-flap"/><line x1="10" y1="65" x2="158" y2="65" class="i-raya"/><text x="27" y="77" text-anchor="middle" class="i-letra">G</text><text x="65" y="77" text-anchor="middle" class="i-letra">G</text><text x="103" y="77" text-anchor="middle" class="i-letra">A</text><text x="141" y="77" text-anchor="middle" class="i-letra">L</text><text x="84" y="110" text-anchor="middle" class="i-txt">Galicia</text><rect x="168" y="44" width="64" height="42" rx="9" class="i-upbg"/><text x="200" y="72" text-anchor="middle" class="i-num" style="font-size:22px">+5%</text></svg>
-        <div><b>3 · La pizarra muestra qué se movió de verdad</b><p>En cada giro las letras forman una acción y el número se frena en cuánto se movió. Cada giro es <b>un pedazo de lo que hizo esa acción ese día</b>: cuando termina de salir, queda en su precio de cierre real. Le pega a todos los que la tienen.</p></div>
+        <img src="pasos/p3.jpg" alt="La pizarra muestra Galicia −1,20% y lo que perdiste" loading="lazy" width="640" height="440">
+        <div><span class="jr-pill">PASO 3</span><b>La pizarra muestra qué se movió de verdad</b><p>En cada giro las letras forman una acción y el número se frena en cuánto se movió. Cada giro es <b>un pedazo de lo que hizo esa acción ese día</b>: cuando termina de salir, queda en su precio de cierre real. Le pega a todos los que la tienen.</p></div>
       </div>
       <div class="jr-paso">
-        <svg viewBox="0 0 240 150" aria-hidden="true"><rect x="40" y="34" width="160" height="44" rx="10" class="i-accbg"/><text x="120" y="63" text-anchor="middle" class="i-ev">💰 DIVIDENDO</text><rect x="22" y="92" width="94" height="38" rx="9" class="i-upbg"/><text x="69" y="116" text-anchor="middle" class="i-upt">+ efectivo</text><rect x="124" y="92" width="94" height="38" rx="9" class="i-dnbg"/><text x="171" y="116" text-anchor="middle" class="i-dnt">precio ajusta</text></svg>
-        <div><b>4 · Si ese día pagó dividendo, lo cobrás</b><p>Cuando la acción que sale cortó un <b>dividendo real</b> ese día, los que la tienen cobran en efectivo lo que pagó por acción. La baja del precio en ese giro incluye ese pago, como pasa en el mercado.</p></div>
+        <img src="pasos/p4.jpg" alt="Aviso de dividendo cobrado en efectivo" loading="lazy" width="640" height="440">
+        <div><span class="jr-pill">PASO 4</span><b>Si ese día pagó dividendo, lo cobrás</b><p>Cuando la acción que sale cortó un <b>dividendo real</b> ese día, los que la tienen cobran en efectivo lo que pagó por acción. La baja del precio en ese giro incluye ese pago, como pasa en el mercado.</p></div>
       </div>
       <div class="jr-paso">
-        <svg viewBox="0 0 240 150" aria-hidden="true"><rect x="30" y="18" width="180" height="118" rx="14" class="i-card"/><text x="46" y="44" class="i-txt2">GGAL · $ 6.200</text><rect x="46" y="56" width="70" height="26" rx="7" class="i-upbg"/><text x="81" y="74" text-anchor="middle" class="i-upt">Comprar</text><rect x="124" y="56" width="70" height="26" rx="7" class="i-card2"/><text x="159" y="74" text-anchor="middle" class="i-txt">Vender</text><rect x="46" y="92" width="148" height="30" rx="7" class="i-card2"/><text x="120" y="112" text-anchor="middle" class="i-txt2">100 VN</text></svg>
-        <div><b>5 · Después de cada giro, decidís</b><p>Te aparece la acción que salió para <b>comprar o vender</b> ahí mismo (con botones en pesos, la mitad, todo u otra cantidad), y podés operar cualquier otra de la lista. Tu posición se arma a precio promedio.</p></div>
+        <img src="pasos/p5.jpg" alt="Panel ¿Qué hacés con Telecom? después de subir 4,70%" loading="lazy" width="640" height="440">
+        <div><span class="jr-pill">PASO 5</span><b>Después de cada giro, decidís</b><p>Te aparece la acción que salió para <b>comprar o vender</b> ahí mismo (con botones en pesos, la mitad, todo u otra cantidad), y podés operar cualquier otra de la lista. Tu posición se arma a precio promedio.</p></div>
       </div>
       <div class="jr-paso" data-caucion>
         <svg viewBox="0 0 240 150" aria-hidden="true"><rect x="30" y="30" width="180" height="40" rx="10" class="i-card"/><text x="46" y="55" class="i-txt">Caución 1 día · TNA 30%</text><rect x="22" y="82" width="96" height="36" rx="9" class="i-upbg"/><text x="70" y="105" text-anchor="middle" class="i-upt">✅ Ejecutada</text><rect x="122" y="82" width="96" height="36" rx="9" class="i-dnbg"/><text x="170" y="105" text-anchor="middle" class="i-dnt">❌ Rechazada</text></svg>
-        <div><b>6 · Tus pesos pueden ganar con la caución</b><p>Colocás pesos a 1 día a la tasa que elijas. En el giro siguiente sale <b>ejecutada</b> (te acredita los pesos con el interés) o <b>rechazada</b> si pediste más de lo que pagó el mercado ese día.</p></div>
+        <div><span class="jr-pill">PASO 6</span><b>Tus pesos pueden ganar con la caución</b><p>Colocás pesos a 1 día a la tasa que elijas. En el giro siguiente sale <b>ejecutada</b> (te acredita los pesos con el interés) o <b>rechazada</b> si pediste más de lo que pagó el mercado ese día.</p></div>
       </div>
       <div class="jr-paso">
-        <svg viewBox="0 0 240 150" aria-hidden="true"><rect x="20" y="16" width="200" height="44" rx="10" class="i-accbg"/><text x="120" y="33" text-anchor="middle" class="i-txt" style="font-size:11px">La rueda que jugaron fue el</text><text x="120" y="52" text-anchor="middle" class="i-txt" style="font-size:14px;font-weight:800;fill:var(--acc)">jueves 23/10/2025</text><rect x="56" y="70" width="128" height="22" rx="6" class="i-card"/><text x="66" y="86" class="i-txt">🥇 Vos  +4,2%</text><rect x="56" y="96" width="128" height="22" rx="6" class="i-card2"/><text x="66" y="112" class="i-txt">🥈 Bot Toro  +1,8%</text><rect x="56" y="122" width="128" height="22" rx="6" class="i-card2"/><text x="66" y="138" class="i-txt">🥉 Bot Oso  −0,9%</text></svg>
-        <div><b>7 · El final: se revela el día</b><p>Al último giro todo queda valuado al <b>cierre real</b>. Gana el mayor rendimiento y se revela qué día jugaron y cómo cerró cada acción. Primeros pasos tiene 6 giros, Principiante 12 y con otros jugadores elige el anfitrión.</p></div>
+        <img src="pasos/p7.jpg" alt="Cierre de la rueda: se revela el miércoles 11/11/2026" loading="lazy" width="640" height="440">
+        <div><span class="jr-pill">PASO 7</span><b>El final: se revela el día</b><p>Al último giro todo queda valuado al <b>cierre real</b>. Gana el mayor rendimiento y se revela qué día jugaron y cómo cerró cada acción. Primeros pasos tiene 6 giros, Principiante 12 y con otros jugadores elige el anfitrión.</p></div>
       </div>
       <div class="jr-paso">
-        <svg viewBox="0 0 240 150" aria-hidden="true"><rect x="22" y="16" width="196" height="40" rx="10" class="i-accbg"/><text x="120" y="35" text-anchor="middle" class="i-txt" style="font-size:11px">Sala</text><text x="120" y="50" text-anchor="middle" class="i-txt" style="font-size:15px;font-weight:800;fill:var(--acc);letter-spacing:4px">K7QX2</text><rect x="22" y="64" width="94" height="30" rx="8" class="i-card"/><text x="69" y="84" text-anchor="middle" class="i-txt">🔒 Privada</text><rect x="124" y="64" width="94" height="30" rx="8" class="i-card"/><text x="171" y="84" text-anchor="middle" class="i-txt">🌐 Pública</text><rect x="22" y="102" width="196" height="32" rx="8" class="i-card2"/><text x="120" y="123" text-anchor="middle" class="i-txt">👥 hasta 20 · 💬 chat · 🚀 reacciones</text></svg>
-        <div><b>7 · Jugá en vivo con otros</b><p>En <b>Con otros jugadores</b> creás una sala <b>privada</b> (compartís el código o el link por WhatsApp) o <b>pública</b> (la ve cualquiera), entrás con un código o usás <b>Partida rápida</b>. Hasta 20 jugadores a la vez, con chat y reacciones; el anfitrión elige los giros, el tiempo de cada tanda y si suma bots.</p></div>
+        <img src="pasos/p8.jpg" alt="Crear sala privada o pública, entrar con código o partida rápida" loading="lazy" width="640" height="440">
+        <div><span class="jr-pill">PASO 7</span><b>Jugá en vivo con otros</b><p>En <b>Con otros jugadores</b> creás una sala <b>privada</b> (compartís el código o el link por WhatsApp) o <b>pública</b> (la ve cualquiera), entrás con un código o usás <b>Partida rápida</b>. Hasta 20 jugadores a la vez, con chat y reacciones; el anfitrión elige los giros, el tiempo de cada tanda y si suma bots.</p></div>
       </div>
       <div class="jr-paso">
-        <svg viewBox="0 0 240 150" aria-hidden="true"><rect x="30" y="18" width="180" height="44" rx="10" class="i-card"/><text x="46" y="45" class="i-txt2">📈 Trader · 640 pts</text><rect x="46" y="70" width="148" height="10" rx="5" class="i-card2"/><rect x="46" y="70" width="96" height="10" rx="5" class="i-acc"/><rect x="40" y="92" width="48" height="42" rx="9" class="i-accbg"/><text x="64" y="120" text-anchor="middle" style="font-size:20px">🏆</text><rect x="96" y="92" width="48" height="42" rx="9" class="i-accbg"/><text x="120" y="120" text-anchor="middle" style="font-size:20px">💰</text><rect x="152" y="92" width="48" height="42" rx="9" class="i-card2"/><text x="176" y="120" text-anchor="middle" style="font-size:20px;opacity:.4">🔥</text></svg>
-        <div><b>8 · Tu carrera de inversor</b><p>Con tu usuario cada partida suma <b>puntos</b> para subir de rango (de Aprendiz a Lobo de Wall Street) y ganar <b>medallas</b>. Las partidas con otros jugadores entran al <b>ranking de la semana</b>.</p></div>
+        <img src="pasos/p9.jpg" alt="Crear tu usuario para la carrera de inversor" loading="lazy" width="640" height="440">
+        <div><span class="jr-pill">PASO 8</span><b>Tu carrera de inversor</b><p>Con tu usuario cada partida suma <b>puntos</b> para subir de rango (de Aprendiz a Lobo de Wall Street) y ganar <b>medallas</b>. Las partidas con otros jugadores entran al <b>ranking de la semana</b>.</p></div>
       </div>
     </div>
     <div class="jr-pasos-nav"><button class="jr-btn" id="p-ant" aria-label="Paso anterior">◂</button><span id="p-dots"></span><button class="jr-btn" id="p-sig" aria-label="Paso siguiente">▸</button></div>
@@ -1195,7 +1212,7 @@ $("#tabs").addEventListener("click", e => { const b = e.target.closest("button")
   window.scrollTo({top: Math.max(0, $("#v-juego").getBoundingClientRect().top + window.scrollY - 80)}); });
 // nivel: se ocultan las partes de caución y se renumeran los pasos de las instrucciones
 if(!NIVEL.caucion){ document.querySelector("main.jr").classList.add("jr-sin-caucion"); document.querySelectorAll("#pasos [data-caucion]").forEach(x=>x.remove()); }
-[...document.querySelectorAll("#pasos .jr-paso > div > b")].forEach((b,i) => b.textContent = b.textContent.replace(/^\d+/, i+1));
+[...document.querySelectorAll("#pasos .jr-pill")].forEach((b,i) => b.textContent = "PASO " + (i+1));
 // instrucciones: puntitos para el carrusel del celular
 (() => { const P = $("#pasos"), n = P.children.length, D = $("#p-dots");
   D.innerHTML = Array.from({length:n}, (_,i)=>`<i class="${i?"":"on"}"></i>`).join("");
