@@ -554,6 +554,18 @@ main:not(.jr-pp) #pp-acc{display:none}
 #p-dots{display:flex;gap:6px} #p-dots i{width:8px;height:8px;border-radius:50%;background:var(--line)} #p-dots i.on{background:var(--acc)}
 .jr-pill{align-self:flex-start}
 @media (min-width:761px){ .jr-paso img{width:50%;flex:0 0 50%;max-width:600px} }
+/* desafío y compartir resultado */
+.jr-reto{display:flex;align-items:center;gap:14px;justify-content:space-between;border:1px solid #f2c14e;margin:0 0 14px;text-align:left}
+.jr-reto>div{flex:1;min-width:0}
+main.jr .card.jr-reto{flex-direction:row;align-items:center}
+.jr-reto small{display:block;color:var(--mut);margin-top:4px;line-height:1.45}
+.jr-reto .jr-btn{flex:none}
+.jr-reto-res{display:block;margin-top:10px;font-size:15px}
+.jr-comp{margin-right:8px}
+.jr-comp-ops{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.jr-comp-ops a{text-decoration:none}
+.jr-comp-ops small{color:var(--mut);word-break:break-all}
+@media (max-width:600px){ main.jr .card.jr-reto{flex-direction:column;align-items:stretch} .jr-comp{width:100%;margin:0 0 8px} .jr-comp-ops .jr-btn{flex:1 1 45%;text-align:center} }
 </style>
 </head>
 <body>
@@ -854,20 +866,23 @@ async function nuevaPartida(){
   try{
     const base = await historia("GGAL"), fechas = [...base.keys()].sort();
     let intentos = 0, lista = [], D, A, mejor = null;
+    const forz = RETO_JUEGO;   // desafío: la misma rueda (y las mismas acciones) que jugó quien lo mandó
+    if(forz && fechas.indexOf(forz.d) < 1) throw new Error("rueda del desafío fuera de rango");
     while(intentos++ < (PP ? 14 : 10)){
-      const i = 1 + azar(fechas.length-1); D = fechas[i]; A = fechas[i-1]; lista = [];
+      const i = forz ? fechas.indexOf(forz.d) : 1 + azar(fechas.length-1); D = fechas[i]; A = fechas[i-1]; lista = [];
       let malo = false;
-      const orden = PP ? PP_ACC : mezclar(Object.keys(PANEL));   // el día es al azar: si justo una acción pagó dividendo ese día, aparece
+      const orden = forz && forz.a && forz.a.length ? forz.a.filter(t => PANEL[t]) : PP ? PP_ACC : mezclar(Object.keys(PANEL));   // el día es al azar: si justo una acción pagó dividendo ese día, aparece
       for(const t of orden){
         if(lista.length >= (PP ? PP_ACC.length : N_ACCIONES)) break;
         const M = await historia(t), a = M.get(A), d = M.get(D), ev = eventoDe(t, D);
-        if(PP && ev){ malo = true; break; }               // en Primeros pasos no hay eventos: se evitan los días con dividendos o splits
+        if(PP && ev && !forz){ malo = true; break; }               // en Primeros pasos no hay eventos: se evitan los días con dividendos o splits
         if(ev && ev.tipo !== "div") continue;             // split u otro ajuste: esa acción no juega ese día
         if(!a || !d || !(a.c>0) || !(d.c>0)) continue;
         const usa = a.crudo && d.crudo ? "c" : "aj", pa = a[usa], pd = d[usa];   // misma serie en los dos días
         const mov = (pd/pa-1)*100; if(Math.abs(mov) > 35) continue;   // descarta datos raros (splits, errores)
         lista.push({t, nom:PANEL[t], ant:pa, cie:pd, mov, px:pa, juego:0, veces:0, div: ev && usa==="c" ? ev.monto : 0});
       }
+      if(forz){ mejor = {mueve:0, lista, D, A}; break; }
       if(malo) continue;
       // se busca un día con movimiento, para que los giros (que son los movimientos reales) no queden chatos
       const mueve = lista.length >= (PP ? 4 : 8) ? lista.reduce((s,x)=>s+Math.abs(x.mov),0)/lista.length : -1;
@@ -877,7 +892,8 @@ async function nuevaPartida(){
     if(mejor && mejor.mueve >= 0) ({lista, D, A} = mejor);
     const cau = NIVEL.caucion ? await tasaCaucion(D) : {dia:null, ayer:null};
     if(PP && lista.length < 4) throw new Error("pocas acciones");
-    G = {D, A, acc:lista, cau, giro:0, fase:"ruleta", log:[], ultima:null, pp:PP, giros: PP ? PP_GIROS : N_GIROS};
+    G = {D, A, acc:lista, cau, giro:0, fase:"ruleta", log:[], ultima:null, pp:PP, giros: PP ? PP_GIROS : N_GIROS, reto: forz};
+    RETO_JUEGO = null;
     G.plan = planPP(lista, G.giros);   // contra bots, los giros son el día real en pedacitos (el multijugador todavía no)
     document.querySelector("main.jr").classList.toggle("jr-pp", PP); $("#pp-dec").hidden = true;
     const nombre = ($("#nombre").value || "Jugador").trim().slice(0,16);
@@ -892,7 +908,7 @@ async function nuevaPartida(){
       $("#g-evento").innerHTML = "🛠️ <b>Armá tu cartera</b><br><small>Comprá lo que quieras al precio de cierre del día anterior. Lo que no uses queda en pesos.</small>";
       anotar("Tanda de armado: elegí tus acciones."); pintar(); tanda();
     } else { pintar(); previa(); }
-  }catch(e){ console.log(e); $("#ini-estado").textContent = "No se pudieron bajar los precios. Probá de nuevo en un rato."; }
+  }catch(e){ console.log(e); $("#ini-estado").textContent = RETO_JUEGO ? "Esa rueda ya no está disponible para jugar: probá con una sorteada." : "No se pudieron bajar los precios. Probá de nuevo en un rato."; RETO_JUEGO = null; }
   $("#b-jugar").disabled = false;
 }
 
@@ -1123,6 +1139,10 @@ function final(){
   $("#f-movs").innerHTML = [...G.acc].sort((a,b)=>b.mov-a.mov).map(a=>`<span>${a.t} <b class="${cls(a.mov)}">${pct(a.mov)}</b></span>`).join("");
   const ex = $("#f-explica"); ex.hidden = !G.plan; if(G.plan) ex.innerHTML = explicarPP(res);
   carReportar(res, prom);
+  const mio = res.findIndex(x => x.j === yo()), mp = (res[mio].v/CAPITAL-1)*100;
+  prepCompartir({pct: mp, puesto: mio+1, total: res.length, d: G.D, n: G.pp ? "pp" : "solo", a: G.acc.map(a=>a.t)});
+  if(G.reto && G.reto.r != null){ const gane = mp > G.reto.r;
+    $("#f-dia").innerHTML += `<span class="jr-reto-res">🎯 Desafío de <b>${escH(G.reto.u||"un amigo")}</b>: hizo <b class="${cls(G.reto.r)}">${pct(G.reto.r)}</b> y vos <b class="${cls(mp)}">${pct(mp)}</b> · ${gane ? "¡le ganaste! 🏆" : mp === G.reto.r ? "empataron" : "esta vez te ganó"}</span>`; }
   SON.fin(res[0].j === yo());
   cerrarHoja(); $("#v-juego").hidden = true; $("#v-fin").hidden = false; document.body.classList.remove("jr-jugando"); window.scrollTo({top:0, behavior:"smooth"});
 }
@@ -1479,6 +1499,8 @@ function finalRed(v){
   $("#v-juego").hidden = true; $("#v-sala").hidden = true; $("#v-inicio").hidden = true; $("#v-fin").hidden = false; document.body.classList.remove("jr-jugando"); window.scrollTo({top:0, behavior:"smooth"});
   SON.fin(F.ranking.length && F.ranking[0].nombre === mio);
   pintarCarRes(v.carrera, true);
+  { const k = F.ranking.findIndex(x => x.nombre === mio), x = F.ranking[k];
+    if(x) prepCompartir({pct: (x.valor/CAPITAL-1)*100, puesto: k+1, total: F.ranking.length, d: F.dia, n: "solo", a: F.movs.map(m=>m.t)}); }
   SALIO = true; setTimeout(()=>{ if(WS){ try{ WS.close(); }catch(e){} } }, 1000);
 }
 
@@ -1657,6 +1679,72 @@ function mostrarGuia(){
 $("#pp-gsig").onclick = () => { GP++; mostrarGuia(); };
 $("#pp-gsalta").onclick = () => { GP = -1; mostrarGuia(); };
 $("#b-pp").onclick = () => { PP = true; nuevaPartida(); };
+
+// ---------- compartir el resultado y desafiar a otros a jugar la misma rueda
+// El link lleva la rueda (fecha), el nivel, las acciones, el resultado y el nombre; la fecha no se muestra hasta el final.
+const URL_JUEGO = "https://mercadocontado.com.ar/LARUEDA/";
+const b64e = s => btoa(unescape(encodeURIComponent(s))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const b64d = s => decodeURIComponent(escape(atob(s.replace(/-/g,"+").replace(/_/g,"/"))));
+let RETO = null, RETO_JUEGO = null, COMP = null;
+try{ const c = new URLSearchParams(location.search).get("reto");
+  if(c){ const o = JSON.parse(b64d(c)); if(/^\d{4}-\d\d-\d\d$/.test(o.d||"")) RETO = {d:o.d, n:o.n==="pp"?"pp":"solo", a:Array.isArray(o.a)?o.a.slice(0,N_ACCIONES).map(String):null, r:typeof o.r==="number"?o.r:null, u:String(o.u||"").slice(0,16)}; } }catch(e){ RETO = null; }
+if(RETO){
+  const box = document.createElement("div"); box.className = "card jr-reto"; box.id = "reto-box";
+  box.innerHTML = `<div><b>🎯 ${escH(RETO.u || "Un amigo")} te desafió</b><small>Hizo <b class="${cls(RETO.r||0)}">${RETO.r!=null?pct(RETO.r):"—"}</b> en una rueda ${RETO.n==="pp"?"de Primeros pasos":"contra 3 bots"}. Jugá la misma rueda, con las mismas acciones: ¿le ganás? El día se revela al final.</small></div>
+    <button class="jr-btn jr-prim" id="b-reto">🎯 Aceptar el desafío</button>`;
+  $("#v-inicio").before(box);
+  $("#b-reto").onclick = () => { box.hidden = true; RETO_JUEGO = RETO; PP = RETO.n === "pp"; if(!PP){ INICIO = "azar"; } nuevaPartida(); };
+}
+function prepCompartir(o){
+  const nom = (CAR.perfil && CAR.perfil.nombre) || ($("#nombre").value || "").trim().slice(0,16);
+  COMP = {...o, u: nom}; const r = Math.round(o.pct*100)/100;
+  COMP.url = URL_JUEGO + "?reto=" + b64e(JSON.stringify({d:o.d, n:o.n, a:o.n==="pp"?null:o.a, r, u:nom}));
+  COMP.txt = `Hice ${pct(r)} en La Rueda 🎲 ${o.puesto===1?"y salí primero ":""}en una rueda real de la Bolsa porteña. ¿Me ganás en la misma rueda?`;
+  let b = $("#b-comp");
+  if(!b){ b = document.createElement("button"); b.className = "jr-btn jr-prim jr-comp"; b.id = "b-comp"; b.type = "button"; b.textContent = "📤 Compartir y desafiar";
+    $("#b-otra").before(b); b.onclick = compartir;
+    const p = document.createElement("div"); p.className = "jr-comp-ops"; p.id = "comp-ops"; p.hidden = true; $("#b-otra").before(p); }
+  $("#comp-ops").hidden = true;
+}
+async function placa(){   // imagen 1080×1350 (formato de Instagram) con el resultado
+  try{ await Promise.all([document.fonts.load("800 84px 'JetBrains Mono'"), document.fonts.load("900 190px Inter")]); }catch(e){}
+  const W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const x = cv.getContext("2d");
+  const g = x.createLinearGradient(0,0,0,H); g.addColorStop(0,"#0f1b2d"); g.addColorStop(1,"#081019"); x.fillStyle = g; x.fillRect(0,0,W,H);
+  x.textAlign = "center"; x.textBaseline = "middle";
+  const letras = "LA RUEDA", tw = 96, th = 128, gap = 12, w0 = (W - (letras.length*tw + (letras.length-1)*gap))/2;
+  [...letras].forEach((c,i) => { const lx = w0 + i*(tw+gap); if(c===" ") return;
+    x.fillStyle = "#16212f"; x.beginPath(); x.roundRect(lx, 150, tw, th, 12); x.fill();
+    x.strokeStyle = "#2b3a4e"; x.lineWidth = 3; x.stroke(); x.fillStyle = "#0b121c"; x.fillRect(lx+4, 150+th/2-2, tw-8, 4);
+    x.fillStyle = "#f2c14e"; x.font = "800 84px 'JetBrains Mono', monospace"; x.fillText(c, lx+tw/2, 150+th/2+4); });
+  x.fillStyle = "#93a4b8"; x.font = "500 34px Inter, sans-serif"; x.fillText("El juego de la Bolsa con ruedas reales", W/2, 345);
+  x.fillStyle = "#c9d4e1"; x.font = "500 44px Inter, sans-serif"; x.fillText(COMP.puesto===1 ? "Salí primero 🥇 e hice" : COMP.puesto<=3 ? `Salí ${COMP.puesto}º de ${COMP.total} e hice` : "Jugué una rueda real e hice", W/2, 500);
+  x.fillStyle = COMP.pct >= 0 ? "#3ddc84" : "#ff6b6b"; x.font = "900 190px Inter, sans-serif"; x.fillText(pct(COMP.pct), W/2, 650);
+  x.fillStyle = "#93a4b8"; x.font = "500 36px Inter, sans-serif"; x.fillText(COMP.n==="pp" ? "nivel Primeros pasos" : "contra 3 bots · nivel Principiante", W/2, 790);
+  x.fillStyle = "#16212f"; x.beginPath(); x.roundRect(110, 900, W-220, 170, 24); x.fill();
+  x.fillStyle = "#ffffff"; x.font = "800 50px Inter, sans-serif"; x.fillText("¿Me ganás en la misma rueda?", W/2, 965);
+  x.fillStyle = "#93a4b8"; x.font = "500 32px Inter, sans-serif"; x.fillText("El día real se revela al final", W/2, 1025);
+  x.fillStyle = "#f2c14e"; x.font = "700 40px Inter, sans-serif"; x.fillText("mercadocontado.com.ar/LARUEDA", W/2, 1200);
+  x.fillStyle = "#5d6d80"; x.font = "400 26px Inter, sans-serif"; x.fillText("Juego educativo · no es recomendación de inversión", W/2, 1265);
+  return new Promise(r => cv.toBlob(b => r(b), "image/png"));
+}
+async function compartir(){
+  if(!COMP) return;
+  const b = $("#b-comp"); b.disabled = true;
+  let blob = null; try{ blob = await placa(); }catch(e){}
+  const file = blob ? new File([blob], "la-rueda-resultado.png", {type:"image/png"}) : null;
+  try{
+    if(file && navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file], title:"La Rueda", text: COMP.txt + " " + COMP.url}); b.disabled = false; return; }
+    if(navigator.share && /Android|iPhone|iPad/i.test(navigator.userAgent)){ await navigator.share({title:"La Rueda", text: COMP.txt, url: COMP.url}); b.disabled = false; return; }
+  }catch(e){ if(e && e.name === "AbortError"){ b.disabled = false; return; } }
+  const t = encodeURIComponent(COMP.txt + " " + COMP.url), p = $("#comp-ops");
+  p.innerHTML = `<a class="jr-btn jr-wa" target="_blank" rel="noopener" href="https://wa.me/?text=${t}">💬 WhatsApp</a>
+    <a class="jr-btn" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=${encodeURIComponent(COMP.txt)}&url=${encodeURIComponent(COMP.url)}">𝕏 Publicar</a>
+    <button class="jr-btn" type="button" id="comp-link">🔗 Copiar link</button>
+    ${blob ? `<a class="jr-btn" id="comp-img" download="la-rueda-resultado.png">🖼️ Bajar imagen</a>` : ""}<small id="comp-msg"></small>`;
+  if(blob) $("#comp-img").href = URL.createObjectURL(blob);
+  $("#comp-link").onclick = async () => { try{ await navigator.clipboard.writeText(COMP.txt + " " + COMP.url); $("#comp-msg").textContent = "Link copiado ✓"; }catch(e){ $("#comp-msg").textContent = COMP.url; } };
+  p.hidden = false; b.disabled = false;
+}
 carIniciar();
 const pintarSon = () => { const b = $("#b-son"); if(b){ b.textContent = SON.on ? "🔊" : "🔇"; b.title = SON.on ? "Silenciar el juego" : "Activar el sonido"; } };
 $("#b-son").onclick = () => { SON.poner(!SON.on); pintarSon(); }; pintarSon();
